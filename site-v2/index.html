@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    /* تم ذخیره‌شده پیش از رنگ‌آمیزی اعمال می‌شود تا صفحه فلش نزند */
+    try {
+      if (localStorage.getItem("khial-theme") === "dark") document.documentElement.classList.add("kh-dark");
+      if (localStorage.getItem("khial-lang") === "en") { document.documentElement.classList.add("lang-en"); document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+    } catch (e) {}
+  </script>
+  <title>فضای خیال — کالکشن ۲۰۲۴ | فروشگاه نمایشی</title>
+  <meta name="description" content="فضای خیال — جاقلمی و جاشمعی با نقش‌های خوشنویسی ایرانی؛ ادغام هنر شرقی در دکوراسیون مدرن. کالکشن ۲۰۲۴.">
+  <meta property="og:title" content="فضای خیال — کالکشن ۲۰۲۴">
+  <meta property="og:description" content="جاقلمی و جاشمعی با برش خوشنویسی روی فلز و چوب؛ ادغام هنر شرقی در دکوراسیون مدرن.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/img/logo-mark.png">
+  <link rel="stylesheet" href="assets/css/style.css?v=42">
+</head>
+<body>
+
+  <div class="sk-root sk-root--lock" id="root">
+
+    <!-- ============ پیش‌بارگذار: وردمارک مایع ============ -->
+    <div class="sk-pre" id="pre" role="status" aria-label="در حال بارگذاری">
+      <div class="sk-pre-half sk-pre-top"></div>
+      <div class="sk-pre-half sk-pre-bot"></div>
+      <svg class="sk-pre-svg" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="preThreshold">
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140" />
+          </filter>
+        </defs>
+      </svg>
+      <div class="sk-pre-liquid" id="preLiquid" aria-hidden="true">
+        <span class="sk-pre-morph">
+          <img data-w="fa" src="assets/img/pre-word-fa.png?v=42" alt="" width="1143" height="207" draggable="false">
+          <img data-w="en" src="assets/img/pre-word-en.png?v=42" alt="" width="1143" height="196" draggable="false">
+        </span>
+        <span class="sk-pre-morph">
+          <img data-w="fa" src="assets/img/pre-word-fa.png?v=42" alt="" width="1143" height="207" draggable="false">
+          <img data-w="en" src="assets/img/pre-word-en.png?v=42" alt="" width="1143" height="196" draggable="false">
+        </span>
+      </div>
+      <div class="sk-pre-meta">
+        <span>در حال آماده‌سازی گالری</span>
+      </div>
+    </div>
+
+    <!-- ============ نویگیشن ============ -->
+    <header class="sk-nav" id="nav">
+      <button type="button" class="sk-logo" id="navHome" aria-label="فضای خیال — صفحه اصلی">
+        <img src="assets/img/logo-mark-nav.png" alt="لوگوی فضای خیال" width="239" height="469">
+      </button>
+      <nav class="sk-links" aria-label="بخش‌های صفحه">
+        <button type="button" class="sk-link" data-go="decks">محصولات</button>
+        <button type="button" class="sk-link" data-go="workshop">کارگاه</button>
+        <button type="button" class="sk-link" data-go="lookbook">گالری</button>
+        <button type="button" class="sk-link" data-go="about">درباره ما</button>
+      </nav>
+      <div class="sk-navactions">
+        <button type="button" class="sk-langbtn" id="langToggle" lang="en" aria-label="Switch to English">EN</button>
+        <button type="button" class="sk-darkbtn" id="darkToggle" aria-label="حالت تاریک" aria-pressed="false">
+          <svg class="sk-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg class="sk-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        </button>
+        <!-- حساب مشتری (account.js): تا رسیدن پاسخ سرور پنهان است؛ در حالت نمایشی (file://) هرگز نشان داده نمی‌شود -->
+        <button type="button" class="sk-acctbtn" id="acctBtn" aria-label="ورود / ثبت‌نام" hidden>
+          <svg class="sk-icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+          <span class="sk-acctlabel" id="acctLabel">ورود</span>
+        </button>
+        <button type="button" class="sk-cartbtn" id="cartBtn" aria-label="سبد خرید">
+          <span class="sk-cartlabel" id="cartLabel">سبد</span>
+          <span class="sk-count"><span id="navCount">۰</span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ توست افزودن به سبد ============ -->
+    <div class="sk-toast" id="toast" role="status" aria-hidden="true">
+      <span class="sk-toast-deck"><img id="toastImg" src="" alt=""></span>
+      <span class="sk-toast-text">
+        <b id="toastTitle"></b>
+        <small id="toastMeta"></small>
+      </span>
+      <button type="button" class="sk-toast-go" id="toastGo">تسویه ←</button>
+    </div>
+
+    <!-- ============ هیروی آسمان: دسته‌ی سارها (murmuration) ============ -->
+    <section class="mmw-root sk-hero-sky" id="skyHero" aria-label="فضای خیال — KHIAL">
+      <canvas id="mmwCanvas" aria-hidden="true"></canvas>
+      <span class="mmw-sr">KHIAL</span>
+    </section>
+
+    <!-- ============ هیرو: دیوار و میز (دوربین) ============ -->
+    <section class="sk-hero sk-hero--wall" id="hero" aria-label="فروشگاه خیال">
+      <div class="sk-cam" id="cam">
+        <div class="sk-world">
+          <div class="sk-slot sk-slot--wall" id="wallSlot" aria-hidden="false">
+            <!-- دیوار محصولات با shop.js ساخته می‌شود -->
+          </div>
+          <div class="sk-slot sk-slot--counter" id="counterSlot" aria-hidden="true" inert>
+            <!-- میز سفارش با shop.js ساخته می‌شود -->
+          </div>
+        </div>
+      </div>
+      <div class="sk-chead" id="chead">
+        <button type="button" class="sk-back" id="cheadBack" tabindex="-1">→ بازگشت به دیوار</button>
+        <button type="button" class="sk-go" id="cheadGo" tabindex="-1">
+          <span id="cheadGoText"></span>
+          <b>تسویه ←</b>
+        </button>
+        <span class="sk-chead-note" id="cheadNote">هنوز چیزی اینجا نیست</span>
+      </div>
+    </section>
+
+    <!-- ============ زیر دیوار ============ -->
+    <div class="sk-below" id="below">
+
+      <!-- کالکشن (ردیف محصولات) -->
+      <section id="kh-decks" class="sk-sec">
+        <div class="sk-head sk-rv">
+          <div>
+            <span class="sk-eyebrow">کالکشن ۲۰۲۴ · <span id="deckCount"></span></span>
+            <h2 class="sk-h2">هشت اثر. بریده از خط، ساخته‌شده با دست.</h2>
+          </div>
+          <p class="sk-lede">
+            هر قطعه با برش فلز و چوب و نقش‌های خوشنویسی ایرانی ساخته می‌شود؛
+            از جاقلمی‌های استوانه تا جاشمعی‌های مکعبی. یکی را انتخاب کنید تا با خانه‌تان هم‌روایت شود.
+          </p>
+        </div>
+        <div class="sk-grid" id="deckGrid"><!-- کاشی‌های محصول با shop.js --></div>
+      </section>
+
+      <!-- کارگاه -->
+      <section id="kh-workshop" class="sk-sec sk-sec--alt">
+        <div class="sk-head sk-rv">
+          <div>
+            <span class="sk-eyebrow">کارگاه ما</span>
+            <h2 class="sk-h2">از خط تا نور، زیر یک سقف.</h2>
+          </div>
+          <p class="sk-lede">
+            بدون برون‌سپاری؛ همه‌چیز از طراحی و خوشنویسی تا برش، ساخت و مونتاژ در همین
+            کارگاه انجام می‌شود. طرح و ابعاد خاصی در نظر دارید؟ سفارش‌های اختصاصی را
+            با تیم مجرب و انعطاف‌پذیر اجرا می‌کنیم.
+          </p>
+        </div>
+        <div class="sk-steps">
+          <article class="sk-step sk-rv">
+            <div class="sk-step-img"><img src="assets/img/craft-tools.jpg" alt="ابزار خوشنویسی و قلم‌های نی" loading="lazy" width="600" height="600"></div>
+            <span class="sk-step-n">۰۱</span>
+            <h3>طراحی و خوشنویسی</h3>
+            <p>هر اثر از یک متن و خط شروع می‌شود؛ شعر و قطعه‌بندی روی کاغذ به ترکیب نهایی بدنه می‌رسد.</p>
+          </article>
+          <article class="sk-step sk-rv">
+            <div class="sk-step-img"><img src="assets/img/workshop.jpg" alt="کارگاه طراحی و ساخت خیال" loading="lazy" width="600" height="600"></div>
+            <span class="sk-step-n">۰۲</span>
+            <h3>برش و ساخت</h3>
+            <p>نقش‌ها روی فلز و چوب بریده می‌شوند؛ لبه‌ها دستی سوهان و پرداخت می‌شوند تا زیر انگشت نرم باشند.</p>
+          </article>
+          <article class="sk-step sk-rv">
+            <div class="sk-step-img"><img src="assets/img/hero-main.jpg" alt="چراغ‌های رومیزی برنجی خیال، روشن" loading="lazy" width="600" height="600"></div>
+            <span class="sk-step-n">۰۳</span>
+            <h3>پرداخت و آبکاری</h3>
+            <p>قطعات پرداخت و آبکاری می‌شوند؛ هر اثر پیش از خروج، یک بار دیگر زیر نور کارگاه بازبینی می‌شود.</p>
+          </article>
+        </div>
+        <dl class="sk-stats sk-rv">
+          <div><dt>۸</dt><dd>قطعه در کالکشن ۲۰۲۴</dd></div>
+          <div><dt>۴</dt><dd>رنگ متال: طلایی، زیتونی، نقره‌ای، شادو</dd></div>
+          <div><dt>۲</dt><dd>کاربرد: جاقلمی و جاشمعی</dd></div>
+          <div><dt>۳</dt><dd>اثر با غزل حافظ</dd></div>
+        </dl>
+      </section>
+
+      <!-- گالری -->
+      <section id="kh-lookbook" class="sk-sec">
+        <div class="sk-look">
+          <div class="sk-frame sk-rv" id="lookFrame">
+            <div class="sk-par" id="lookPar">
+              <img src="assets/img/interior.jpg" alt="نشیمن مدرن با محصولات خیال روی میز" loading="lazy" width="1600" height="1000">
+            </div>
+          </div>
+          <div class="sk-look-side">
+            <div class="sk-rv">
+              <span class="sk-eyebrow">گالری · فضای خیال</span>
+              <h2 class="sk-h2 sk-h2--sm">نور را مثل خوشنویسی ببینید.</h2>
+              <p class="sk-lede sk-lede--left">
+                در فضای خیال، هر خط به تنهایی یک اثر است و در کنار هم، یک روایت.
+                سایه‌ی برش‌ها روی دیوار، خودِ اثرِ دوم است.
+              </p>
+            </div>
+            <div class="sk-ollie sk-rv">
+              <img src="assets/img/prod-pencube-gold.jpg?v=42" alt="جاقلمی مکعبی خیال، طلایی" loading="lazy" width="880" height="1100">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- داستان ما -->
+      <section id="kh-about" class="sk-sec sk-sec--alt">
+        <div class="sk-about">
+          <div class="sk-about-img sk-rv">
+            <img src="assets/img/incense-group.jpg" alt="عودسوزهای خیال در کنار هم" loading="lazy" width="900" height="1125">
+          </div>
+          <div class="sk-rv">
+            <span class="sk-eyebrow">داستان ما</span>
+            <h2 class="sk-h2 sk-h2--sm">داستان ما با «خط» شروع شد.</h2>
+            <p class="sk-lede sk-lede--left">
+              فضای خیال جایی است که هنر شرقی و طراحی و ساخت محصولات دکوراسیون مدرن به هم
+              می‌رسند؛ جاقلمی و جاشمعی‌هایی که از هنر
+              خوشنویسی ایرانی الهام گرفته‌اند. در هر محصول، نقش‌های خط و طراحی ایرانی با
+              فلز و چوب ترکیب می‌شود تا هر قطعه، نور و خاطره را با هم به خانه‌ی شما بیاورد.
+            </p>
+            <p class="sk-lede sk-lede--left">
+              از انتخاب متن و شعر تا ابعاد، جنس و رنگ؛ شما ایده را بگویید، ما آن را با خط
+              و نور به محصول تبدیل می‌کنیم.
+            </p>
+            <blockquote class="sk-quote">
+              «پشت هر قطعه، روایتی از خط و خوشنویسی ایرانی هست.»
+            </blockquote>
+            <a class="sk-mail" href="https://www.khialspace.com" target="_blank" rel="noopener">
+              www.khialspace.com <span aria-hidden="true">←</span>
+            </a>
+            <p class="sk-clients">تهران · خیابان آزادی · بلوار اشرفی اصفهانی · پلاک ۷۹</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- فوتر -->
+      <footer class="sk-foot">
+        <div class="sk-foot-mark sk-rv" aria-label="خیال">خیال<span class="lat">KHIAL SPACE</span></div>
+        <div class="sk-foot-row">
+          <a href="https://www.khialspace.com" target="_blank" rel="noopener">www.khialspace.com</a>
+          <span>محصولات · کارگاه · گالری · درباره ما</span>
+          <span>© ۱۴۰۴ فضای خیال — همه‌ی حقوق محفوظ است.</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/js/murmuration.js?v=42" defer></script>
+  <script src="assets/js/products.js?v=42" defer></script>
+  <script src="assets/js/main.js?v=42" defer></script>
+  <script src="assets/js/shop.js?v=42" defer></script>
+  <script src="assets/js/account.js?v=42" defer></script>
+</body>
+</html>

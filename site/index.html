@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فضای خیال | محصولات دکوراسیون هنری با خوشنویسی ایرانی</title>
+  <meta name="description" content="فضای خیال — چراغ رومیزی و آباژور، جاشمعی، جاقلمی و جاعودی با نقش‌های خوشنویسی ایرانی؛ ادغام هنر شرقی در دکوراسیون مدرن.">
+  <link rel="icon" type="image/png" href="assets/img/logo-mark.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- ============ هدر ============ -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="فضای خیال — بازگشت به ابتدای صفحه">
+        <img src="assets/img/logo-mark-tall.png" alt="لوگوی فضای خیال" class="brand-logo" width="28" height="44">
+        <span class="brand-name">فضای خیال</span>
+      </a>
+      <nav class="main-nav" aria-label="ناوبری اصلی">
+        <a href="#products">محصولات</a>
+        <a href="#story">داستان ما</a>
+        <a href="#custom">سفارشی‌سازی</a>
+        <a href="#contact">ارتباط با ما</a>
+      </nav>
+      <a href="#contact" class="btn btn-solid header-cta">مشاوره رایگان</a>
+      <button class="nav-toggle" id="navToggle" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- منوی موبایل -->
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#products">محصولات</a>
+    <a href="#story">داستان ما</a>
+    <a href="#custom">سفارشی‌سازی</a>
+    <a href="#contact">ارتباط با ما</a>
+    <a href="#contact" class="btn btn-solid">مشاوره رایگان</a>
+  </div>
+
+  <main>
+
+    <!-- ============ هیرو ============ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">ادغام هنر شرقی در دکوراسیون مدرن</p>
+          <h1 class="hero-title">هنرِ خط،<br>روشناییِ خانه</h1>
+          <p class="hero-lead">
+            چراغ‌های رومیزی و آباژور، جاشمعی، جاقلمی و جاعودی با نقش‌های
+            خوشنویسی ایرانی — فلز و چوب، در ابعاد مختلف، برای خانه‌هایی که
+            روایت می‌خواهند.
+          </p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-solid">دیدن محصولات</a>
+            <a href="#contact" class="btn btn-ghost">مشاوره و سفارش</a>
+          </div>
+        </div>
+        <figure class="hero-media">
+          <img src="assets/img/product-aalam.jpg" alt="چراغ رومیزی عالم؛ استوانه‌ی برنجی با برش خوشنویسی روی پایه‌ی چوب گردو" loading="eager">
+        </figure>
+        <!-- نشان دوار -->
+        <div class="orbit-badge" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="orbitPath" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+            <text><textPath href="#orbitPath">سفارشی‌سازی اختصاصی · طرح و ابعاد دلخواه · فضای خیال ·</textPath></text>
+          </svg>
+          <a href="#custom" class="orbit-center" aria-label="رفتن به بخش سفارشی‌سازی"></a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ نمایش تعاملی مورف: پراکندگی → خط → دایره → قوس کالکشن ============ -->
+    <!-- کارت‌ها با JS از assets/img ساخته می‌شوند؛ همه‌ی فازها با اسکرول جلو و عقب می‌روند. -->
+    <section class="morph" id="showcase"
+             aria-label="نمایش تعاملی محصولات؛ با اسکرول، تصاویر از پراکندگی به قوس کالکشن شکل می‌گیرند">
+      <div class="morph-stage">
+        <div class="morph-intro" id="morphIntro">
+          <p class="morph-eyebrow">هر خط، یک داستان</p>
+          <p class="morph-hint">برای تشکیل قوس کالکشن، اسکرول کنید</p>
+        </div>
+        <div class="morph-content" id="morphContent">
+          <p class="morph-eyebrow-sm">کالکشن خیال</p>
+          <h2>محصولات، در یک قوس از نور و خط</h2>
+          <p>از چراغ رومیزی تا شمع‌سوز و عودسوز؛ روی هر کارت بایستید تا نام اثر را ببینید.</p>
+          <a href="#products" class="btn btn-solid">دیدن محصولات</a>
+        </div>
+        <div class="morph-cards" id="morphCards" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ============ محصولات ============ -->
+    <section class="products" id="products">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="section-eyebrow">کالکشن خیال</p>
+          <h2>انواع محصولات، در ابعاد مختلف</h2>
+          <p class="section-sub">
+            هر محصول با برش فلز و چوب و نقش‌های خوشنویسی ایرانی ساخته می‌شود؛
+            از چراغ‌های رومیزی تا شمع‌سوز و عودسوز.
+          </p>
+        </header>
+
+        <ul class="chip-row reveal" aria-label="دسته‌بندی محصولات">
+          <li>چراغ رومیزی و آباژور</li>
+          <li>جاشمعی و شمعدان</li>
+          <li>جاقلمی</li>
+          <li>جاعودی</li>
+        </ul>
+
+        <div class="product-panel">
+          <div class="product-grid">
+            <article class="product-card reveal">
+              <figure><img src="assets/img/product-aalam.jpg" alt="چراغ رومیزی عالم" loading="lazy"></figure>
+              <div class="product-body">
+                <h3>عالم</h3>
+                <p class="product-type">چراغ رومیزی</p>
+                <p class="product-desc">چوب گردو و فلز با ابیاتی از حافظ نقش‌بسته بر بدنه.</p>
+                <p class="product-dims">۱۳ × ۱۸ × ۲۵ سانتی‌متر</p>
+                <a href="#contact" class="product-link" data-product="چراغ رومیزی عالم">درخواست مشاوره</a>
+              </div>
+            </article>
+
+            <article class="product-card reveal">
+              <figure><img src="assets/img/product-smart.jpg" alt="چراغ هوشمند خیال همراه با جعبه‌ی چوبی خوشنویسی‌شده" loading="lazy"></figure>
+              <div class="product-body">
+                <h3>چراغ هوشمند</h3>
+                <p class="product-type">آباژور رومیزی</p>
+                <p class="product-desc">دو نسخه‌ی نورِ آفتاب و RGB؛ کنترل با ریموت یا اپلیکیشن موبایل.</p>
+                <p class="product-dims">۱۶ × ۱۶ × ۶۰ سانتی‌متر</p>
+                <a href="#contact" class="product-link" data-product="چراغ هوشمند">درخواست مشاوره</a>
+              </div>
+            </article>
+
+            <article class="product-card reveal">
+              <figure><img src="assets/img/product-shahrzad.jpg" alt="چراغ شارژی شهرزاد روی قفسه‌ی چوبی، روشن" loading="lazy"></figure>
+              <div class="product-body">
+                <h3>شهرزاد</h3>
+                <p class="product-type">چراغ شارژی</p>
+                <p class="product-desc">باتری ۵ ساعته؛ نور ملایم و سایه‌های خوشنویسی روی دیوار.</p>
+                <p class="product-dims">قطر ۹ × ارتفاع ۱۳ سانتی‌متر</p>
+                <a href="#contact" class="product-link" data-product="چراغ شارژی شهرزاد">درخواست مشاوره</a>
+              </div>
+            </article>
+
+            <article class="product-card reveal">
+              <figure><img src="assets/img/candles-trio.jpg" alt="سه جاشمعی برنجی با برش خوشنویسی در سه سایز" loading="lazy"></figure>
+              <div class="product-body">
+                <h3>شمعدان</h3>
+                <p class="product-type">جاشمعی</p>
+                <p class="product-desc">سه سایز هماهنگ برای ترکیب‌های دلخواه روی میز و قفسه.</p>
+                <p class="product-dims">ارتفاع ۸ ، ۱۴ و ۲۰ سانتی‌متر</p>
+                <a href="#contact" class="product-link" data-product="جاشمعی و شمعدان">درخواست مشاوره</a>
+              </div>
+            </article>
+
+            <article class="product-card reveal">
+              <figure><img src="assets/img/attar-desk.jpg" alt="جاشمعی هرمی عطار روی میز مطالعه در کنار قلم‌های خوشنویسی" loading="lazy"></figure>
+              <div class="product-body">
+                <h3>عطار</h3>
+                <p class="product-type">شمع‌سوز و عودسوز</p>
+                <p class="product-desc">دوکاره؛ یادآور طاق‌ها و بناهای معماری شرقی.</p>
+                <p class="product-dims">۷٫۵ × ۹ × ۹ سانتی‌متر</p>
+                <a href="#contact" class="product-link" data-product="شمع‌سوز و عودسوز عطار">درخواست مشاوره</a>
+              </div>
+            </article>
+
+            <article class="product-card reveal">
+              <figure><img src="assets/img/shamim.jpg" alt="عودسوز شمیم در کنار گلدان چوبی و شاخه‌ی سبز" loading="lazy"></figure>
+              <div class="product-body">
+                <h3>شمیم</h3>
+                <p class="product-type">عودسوز</p>
+                <p class="product-desc">لبه‌ی بالایی برای عطر و عود، بدنه‌ی برنجی با نقش خط.</p>
+                <p class="product-dims">قطر ۸ × ارتفاع ۱۵ سانتی‌متر</p>
+                <a href="#contact" class="product-link" data-product="عودسوز شمیم">درخواست مشاوره</a>
+              </div>
+            </article>
+          </div>
+
+          <div class="product-note reveal">
+            <p>دنبال ابعاد یا طرح خاصی هستید؟ <a href="#custom">همه‌ی محصولات را می‌توانیم سفارشی بسازیم.</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ داستان ما ============ -->
+    <section class="story" id="story">
+      <div class="container story-grid">
+        <figure class="story-media reveal">
+          <img src="assets/img/interior.jpg" alt="نشیمن مدرن با جاشمعی‌های خیال روی میز" loading="lazy">
+        </figure>
+        <div class="story-copy reveal">
+          <p class="section-eyebrow">داستان ما</p>
+          <h2>داستان ما با «خط» شروع شد</h2>
+          <p>
+            فضای خیال جایی است که هنر شرقی و طراحی و ساخت محصولات دکوراسیون مدرن
+            به هم می‌رسند؛ شمع‌سوز و عودسوز، چراغ‌های خواب و آباژور، و جاقلمی‌هایی که
+            از هنر خوشنویسی ایرانی الهام گرفته‌اند.
+          </p>
+          <p>
+            در هر محصول، نقش‌های خط و طراحی ایرانی با فلز و چوب ترکیب می‌شود؛
+            از طراحی تا ساخت، همه‌چیز با دقت هنرمندانه انجام می‌گیرد تا هر قطعه
+            نور و خاطره را با هم به خانه‌ی شما بیاورد.
+          </p>
+          <blockquote class="story-quote">
+            «پشت هر قطعه، روایتی از خط و خوشنویسی ایرانی هست.»
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ نوار شعار ============ -->
+    <section class="quote-band" aria-label="شعار فضای خیال">
+      <div class="container">
+        <p class="quote-line reveal">هر نور، سایه‌ای از خط است؛<br>هر خط، روایتی از خیال.</p>
+      </div>
+    </section>
+
+    <!-- ============ سفارشی‌سازی ============ -->
+    <section class="custom" id="custom">
+      <div class="container custom-grid">
+        <figure class="custom-media reveal">
+          <img src="assets/img/craft-tools.jpg" alt="ابزار خوشنویسی و قلم‌های نی در کنار جاشمعی خیال" loading="lazy">
+        </figure>
+        <div class="custom-copy reveal">
+          <p class="section-eyebrow">سفارشی‌سازی</p>
+          <h2>به اندازه‌ی سلیقه‌ی شما</h2>
+          <p>
+            در صورت تمایل، محصولات خیال را با طرح‌ها و سایزهای متناسب با سلیقه‌ی
+            شما طراحی و تولید می‌کنیم. در جلسه‌ای حضوری یا آنلاین، خدمات طراحی و
+            تولید خیال با نهایت‌نظرِ فنی و طراحی در اختیار شماست.
+          </p>
+          <p>
+            از انتخاب متن و شعر تا ابعاد، جنس و رنگ؛ شما ایده را بگویید،
+            ما آن را با خط و نور به محصول تبدیل می‌کنیم.
+          </p>
+          <a href="#contact" class="btn btn-brass">شروع سفارش اختصاصی</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ارتباط با ما و فرم مشاوره ============ -->
+    <section class="contact" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <p class="section-eyebrow">ارتباط با ما</p>
+          <h2>مشاوره‌ی رایگان بگیرید</h2>
+          <p class="contact-lead">
+            فرم را پر کنید تا درباره‌ی محصول، ابعاد و سفارش اختصاصی با شما صحبت کنیم؛
+            یا مستقیم از راه‌های زیر با ما در تماس باشید.
+          </p>
+          <ul class="contact-list">
+            <li>
+              <span class="contact-label">آدرس فروشگاه</span>
+              <!-- TODO: اگر متن آدرس متفاوت است، اینجا ویرایش کنید -->
+              <span>تهران، خیابان آزادی، بلوار اشرفی اصفهانی، خیابان مسکن، پلاک ۷۹</span>
+            </li>
+            <li>
+              <span class="contact-label">تلفن و واتساپ</span>
+              <!-- TODO: شماره تماس را اینجا جایگزین کنید -->
+              <span><a href="#" id="phoneLink">۰۹۱۲ ۰۰۰ ۰۰۰۰</a></span>
+            </li>
+            <li>
+              <span class="contact-label">اینستاگرام</span>
+              <span><a href="https://instagram.com/khial.space" target="_blank" rel="noopener">khial.space</a></span>
+            </li>
+            <li>
+              <span class="contact-label">وبسایت</span>
+              <span><a href="https://www.khialspace.com" target="_blank" rel="noopener">www.khialspace.com</a></span>
+            </li>
+          </ul>
+        </div>
+
+        <form class="consult-form reveal" id="consultForm" novalidate>
+          <h3>فرم مشاوره و تماس</h3>
+          <div class="field">
+            <label for="fName">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
+            <input type="text" id="fName" name="name" required autocomplete="name" placeholder="مثلاً سارا محمدی">
+            <p class="field-error" id="errName" hidden>لطفاً نام خود را بنویسید.</p>
+          </div>
+          <div class="field">
+            <label for="fPhone">شماره تماس <span aria-hidden="true">*</span></label>
+            <input type="tel" id="fPhone" name="phone" required inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲ ـــ ـــ ـــ" dir="ltr" style="text-align:right">
+            <p class="field-error" id="errPhone" hidden>شماره‌ی تماس معتبر وارد کنید (مثلاً ۰۹۱۲۱۲۳۴۵۶۷).</p>
+          </div>
+          <div class="field">
+            <label for="fProduct">محصول موردنظر</label>
+            <select id="fProduct" name="product">
+              <option value="">هنوز مطمئن نیستم — می‌خواهم مشاوره بگیرم</option>
+              <option>چراغ رومیزی و آباژور</option>
+              <option>جاشمعی و شمعدان</option>
+              <option>جاقلمی</option>
+              <option>جاعودی</option>
+              <option>سفارش اختصاصی</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fMessage">پیام شما</label>
+            <textarea id="fMessage" name="message" rows="4" placeholder="چه چیزی در ذهن دارید؟ طرح، ابعاد یا سوال‌تان را بنویسید."></textarea>
+          </div>
+          <button type="submit" class="btn btn-solid btn-wide">ارسال درخواست مشاوره</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ تماشای نزدیک — گالری محصول (انتهای سایت) ============ -->
+  <section class="phero" id="gallery" aria-label="تماشای نزدیک محصولات">
+    <div class="ph-bgs" data-ph-bgs aria-hidden="true"></div>
+    <div class="ph-body">
+      <div class="ph-info reveal">
+        <p class="ph-eyebrow">تماشای نزدیک</p>
+        <h2 class="ph-title">هر اثر، از نزدیک</h2>
+        <p class="ph-desc" data-ph-desc></p>
+        <div class="ph-colour">
+          <span class="ph-label">انتخاب اثر</span>
+          <div class="ph-swatches" role="group" aria-label="انتخاب اثر" data-ph-swatches></div>
+        </div>
+        <div class="ph-thumbs-wrap">
+          <span class="ph-label">گالری</span>
+          <div class="ph-thumbs">
+            <span class="ph-thumbset" data-ph-thumbs></span>
+            <button type="button" class="ph-more" data-ph-more hidden></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ph-stage" data-ph-stage>
+        <!-- کلمه‌های بزرگ، عکس‌ها، بازتاب، ذره‌بین و راهنما با phero.js ساخته می‌شوند -->
+      </div>
+    </div>
+
+    <div class="ph-viewer" data-ph-viewer role="dialog" aria-modal="true" aria-label="گالری تصاویر محصول" hidden>
+      <button type="button" class="ph-scrim" data-ph-scrim tabindex="-1" aria-label="بستن گالری"></button>
+      <div class="ph-box" data-ph-box>
+        <div class="ph-vbar">
+          <strong data-ph-vlabel>نمای اصلی</strong>
+          <span data-ph-vcount></span>
+          <button type="button" class="ph-vbtn ph-close" data-ph-close aria-label="بستن گالری">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="ph-frame" data-ph-frame>
+          <span class="ph-view" data-ph-vimg role="img"></span>
+          <button type="button" class="ph-vbtn ph-nav-prev" data-ph-prev aria-label="تصویر قبلی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="ph-vbtn ph-nav-next" data-ph-next aria-label="تصویر بعدی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+        </div>
+        <div class="ph-rail" data-ph-rail></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ فوتر ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/img/logo-light.png" alt="لوگوی فضای خیال" width="42" height="84">
+        <p>ادغام هنر شرقی در محصولات دکوراسیون مدرن</p>
+      </div>
+      <nav class="footer-nav" aria-label="ناوبری فوتر">
+        <h4>دسترسی سریع</h4>
+        <a href="#products">محصولات</a>
+        <a href="#story">داستان ما</a>
+        <a href="#custom">سفارشی‌سازی</a>
+        <a href="#contact">ارتباط با ما</a>
+      </nav>
+      <div class="footer-contact">
+        <h4>فضای خیال</h4>
+        <a href="https://instagram.com/khial.space" target="_blank" rel="noopener">اینستاگرام: <bdi dir="ltr">khial.space</bdi></a>
+        <a href="https://www.khialspace.com" target="_blank" rel="noopener"><bdi dir="ltr">www.khialspace.com</bdi></a>
+        <p>تهران، خیابان آزادی، بلوار اشرفی اصفهانی، خیابان مسکن، پلاک ۷۹</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© ۱۴۰۴ فضای خیال — همه‌ی حقوق محفوظ است.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/vendor/gsap.min.js"></script>
+  <script src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/morph.js"></script>
+  <script src="assets/js/phero.js"></script>
+</body>
+</html>

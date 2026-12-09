@@ -1,0 +1,26 @@
+{
+  "name": "khial-space-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "بکند و پنل ادمین فروشگاه فضای خیال — Express + SQLite (node:sqlite داخلی Node)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node scripts/seed.js",
+    "backup": "bash scripts/backup.sh",
+    "genhash": "node scripts/genhash.js",
+    "mockpay": "node scripts/mock-zarinpal.js",
+    "test": "node scripts/test-payment.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "express-session": "^1.18.0",
+    "zod": "^3.23.8"
+  }
+}

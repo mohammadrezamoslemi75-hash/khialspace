@@ -1,0 +1,1062 @@
+/* ============================================================
+   فضای خیال — استایل اصلی
+   پالت: کرم گرم + سبز تیره + برنجی (مطابق ویدیوی مرجع و رنگ محصولات)
+   فونت: Vazirmatn (لوکال)
+   ============================================================ */
+
+/* ---------- فونت ---------- */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-ExtraBold.woff2") format("woff2");
+  font-weight: 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Black.woff2") format("woff2");
+  font-weight: 900; font-style: normal; font-display: swap;
+}
+
+/* ---------- توکن‌ها ---------- */
+:root {
+  --paper:      #F4F0E7;
+  --paper-2:    #ECE5D5;
+  --ink:        #23281F;
+  --muted:      #6E6B5C;
+  --green:      #35443A;
+  --green-2:    #29362D;
+  --brass:      #A8763E;
+  --brass-2:    #C9A96E;
+  --line:       rgba(35, 40, 31, .16);
+  --line-light: rgba(244, 240, 231, .18);
+  --cream-on-dark: #F0EADC;
+  --radius:     18px;
+  --radius-lg:  28px;
+  --container:  1180px;
+  --ease:       cubic-bezier(.22, .8, .3, 1);
+}
+
+/* ---------- پایه ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+/* نکته: از scroll-behavior:smooth روی html استفاده نمی‌شود؛
+   با اندازه‌گیری‌های ScrollTrigger (پین اسکرول‌محور) تداخل دارد. */
+body {
+  margin: 0;
+  font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+figure { margin: 0; }
+button { font: inherit; cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.container {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 44px);
+}
+
+/* ---------- دکمه‌ها ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 30px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-weight: 700;
+  font-size: .95rem;
+  line-height: 1.6;
+  transition: transform .25s var(--ease), background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn-solid { background: var(--green); color: var(--cream-on-dark); }
+.btn-solid:hover { background: var(--green-2); }
+.btn-ghost { border-color: var(--ink); color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.btn-brass { background: var(--brass); color: #fff; }
+.btn-brass:hover { background: #8f6132; }
+.btn-wide { width: 100%; }
+
+/* ============================================================
+   هدر
+   ============================================================ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow .3s var(--ease);
+}
+.site-header.is-scrolled { box-shadow: 0 8px 24px rgba(35, 40, 31, .08); }
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 36px);
+  min-height: 76px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-logo {
+  height: 44px;
+  width: auto;
+}
+.brand-name {
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -.02em;
+}
+
+.main-nav {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 32px);
+  margin-inline-start: auto;
+}
+.main-nav a {
+  font-weight: 600;
+  font-size: .95rem;
+  color: var(--muted);
+  transition: color .2s var(--ease);
+  padding-block: 6px;
+}
+.main-nav a:hover { color: var(--ink); }
+
+.header-cta { margin-inline-start: auto; }
+.main-nav + .header-cta { margin-inline-start: 0; }
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 10px;
+  margin-inline-start: auto;
+}
+.nav-toggle span {
+  display: block;
+  width: 26px;
+  height: 2px;
+  background: var(--ink);
+  transition: transform .3s var(--ease), opacity .3s;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
+
+.mobile-nav[hidden] { display: none; }
+.mobile-nav {
+  position: fixed;
+  inset: 76px 0 auto 0;
+  z-index: 55;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 20px clamp(20px, 6vw, 44px) 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 24px 40px rgba(35, 40, 31, .12);
+}
+.mobile-nav a {
+  padding: 12px 4px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--line);
+}
+.mobile-nav .btn { margin-top: 16px; border-bottom: 0; }
+
+/* ============================================================
+   هیرو
+   ============================================================ */
+.hero {
+  padding-top: clamp(28px, 5vw, 64px);
+  position: relative;
+}
+/* درخشش گرم نور چراغ پشت تیتر — حال‌وهوای خیال */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 6%;
+  inset-inline-end: -10%;
+  width: min(52vw, 680px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(201, 169, 110, .28) 0%, rgba(201, 169, 110, .1) 38%, transparent 68%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero .container { position: relative; z-index: 1; }
+
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding-bottom: clamp(40px, 6vw, 72px);
+}
+
+.hero-eyebrow {
+  font-weight: 600;
+  color: var(--brass);
+  font-size: .95rem;
+  margin-bottom: 18px;
+}
+
+.hero-title {
+  font-size: clamp(2.7rem, 6.4vw, 5.2rem);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  margin-bottom: 22px;
+}
+
+.hero-lead {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+  margin-bottom: 34px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.hero-media {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 30px 60px rgba(35, 40, 31, .18);
+}
+.hero-media img {
+  width: 100%;
+  height: clamp(340px, 44vw, 560px);
+  object-fit: cover;
+}
+
+/* نشان دوار */
+.orbit-badge {
+  position: absolute;
+  bottom: clamp(-8px, 1vw, 4px);
+  inset-inline-start: clamp(-10px, 1vw, 8px);
+  width: 120px;
+  height: 120px;
+  z-index: 2;
+}
+.orbit-badge svg { width: 100%; height: 100%; overflow: visible; }
+.orbit-badge text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--brass);
+  letter-spacing: 2px;
+}
+.orbit-badge > svg { animation: orbit 22s linear infinite; transform-origin: 50% 50%; }
+@keyframes orbit { to { transform: rotate(-360deg); } }
+.orbit-center {
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 1px solid var(--line-light);
+}
+.orbit-center::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brass-2);
+  transform: translate(-50%, -50%);
+}
+
+/* ============ بخش مورف تصاویر (پراکندگی → خط → دایره → قوس) ============ */
+.morph {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  background: var(--paper);
+  overflow: hidden;
+}
+.morph-stage { position: absolute; inset: 0; }
+.morph-cards { position: absolute; inset: 0; }
+
+.morph-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 85px;
+  margin: -42.5px 0 0 -30px;
+  border: 0;
+  padding: 0;
+  background: none;
+  perspective: 800px;
+  cursor: pointer;
+  will-change: transform, opacity;
+  z-index: 2;
+}
+.flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .6s var(--ease);
+}
+.morph-card:hover .flip-inner,
+.morph-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(35, 40, 31, .18);
+}
+.flip-front { background: var(--paper-2); }
+.flip-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.flip-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 16, 10, .10);
+  transition: background .3s;
+}
+.morph-card:hover .flip-front::after,
+.morph-card.is-flipped .flip-front::after { background: transparent; }
+.flip-back {
+  transform: rotateY(180deg);
+  background: var(--green-2);
+  border: 1px solid rgba(201, 169, 110, .45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  padding: 6px;
+}
+.flip-name {
+  color: var(--cream-on-dark);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.flip-view {
+  color: var(--brass-2);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.morph-intro {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+.morph-eyebrow {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+.morph-hint { margin: 14px 0 0; font-size: .9rem; font-weight: 600; color: var(--muted); }
+
+.morph-content {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  top: 8%;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.morph-eyebrow-sm {
+  margin: 0 0 8px;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--brass);
+}
+.morph-content h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  color: var(--ink);
+}
+.morph-content p {
+  margin: 0 auto 18px;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: .95rem;
+  line-height: 1.9;
+}
+.morph-content .btn { pointer-events: auto; }
+.morph.is-static .morph-intro { display: none; }
+/* ============================================================
+   بخش‌های عمومی
+   ============================================================ */
+section { scroll-margin-top: 90px; }
+
+.section-head { max-width: 720px; }
+.section-eyebrow {
+  color: var(--brass);
+  font-weight: 700;
+  font-size: .92rem;
+  margin-bottom: 12px;
+}
+.section-head h2, .story-copy h2, .custom-copy h2, .contact-info h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -.01em;
+  margin-bottom: 16px;
+}
+.section-sub { color: var(--muted); max-width: 56ch; }
+
+/* ============================================================
+   محصولات
+   ============================================================ */
+.products { padding-block: clamp(56px, 8vw, 110px) clamp(40px, 6vw, 80px); }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.chip-row li {
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-weight: 600;
+  font-size: .92rem;
+  color: var(--muted);
+  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+.chip-row li:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--cream-on-dark);
+}
+
+.product-panel {
+  margin-top: clamp(30px, 4vw, 52px);
+  background: var(--green);
+  border-radius: var(--radius-lg);
+  padding: clamp(22px, 3.4vw, 48px);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
+}
+
+.product-card {
+  background: var(--green-2);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .28), 0 0 42px rgba(168, 118, 62, .18);
+}
+.product-card figure { overflow: hidden; }
+.product-card img {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  object-fit: cover;
+  transition: transform .6s var(--ease);
+}
+.product-card:hover img { transform: scale(1.04); }
+
+.product-body {
+  padding: 20px 22px 24px;
+  color: var(--cream-on-dark);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+}
+.product-body h3 { font-size: 1.3rem; font-weight: 800; }
+.product-type { color: var(--brass-2); font-weight: 600; font-size: .88rem; }
+.product-desc { font-size: .93rem; color: rgba(240, 234, 220, .82); flex: 1; }
+.product-dims {
+  font-size: .86rem;
+  color: rgba(240, 234, 220, .66);
+  border-top: 1px solid var(--line-light);
+  padding-top: 12px;
+}
+.product-link {
+  margin-top: 4px;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--brass-2);
+  width: fit-content;
+  border-bottom: 1.5px solid transparent;
+  transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+.product-link:hover { border-color: var(--brass-2); }
+
+.product-note {
+  margin-top: clamp(18px, 2.6vw, 30px);
+  padding-top: clamp(16px, 2vw, 24px);
+  border-top: 1px solid var(--line-light);
+  color: rgba(240, 234, 220, .85);
+}
+.product-note a {
+  color: var(--brass-2);
+  font-weight: 700;
+  border-bottom: 1.5px solid transparent;
+}
+.product-note a:hover { border-color: var(--brass-2); }
+
+/* ============================================================
+   داستان ما
+   ============================================================ */
+.story { padding-block: clamp(48px, 7vw, 96px); }
+
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.story-media {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 26px 50px rgba(35, 40, 31, .16);
+}
+.story-media img {
+  width: 100%;
+  height: clamp(320px, 38vw, 500px);
+  object-fit: cover;
+}
+.story-copy > p {
+  color: var(--muted);
+  max-width: 58ch;
+  margin-bottom: 14px;
+}
+.story-quote {
+  margin-top: 22px;
+  padding-inline-start: 22px;
+  border-inline-start: 3px solid var(--brass);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ============================================================
+   نوار شعار
+   ============================================================ */
+.quote-band { padding-block: clamp(48px, 7vw, 96px); }
+.quote-line {
+  text-align: center;
+  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.9;
+  color: var(--green);
+  max-width: 34ch;
+  margin-inline: auto;
+  position: relative;
+  padding-top: 34px;
+}
+.quote-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 3px;
+  background: var(--brass);
+  border-radius: 2px;
+}
+
+/* ============================================================
+   سفارشی‌سازی
+   ============================================================ */
+.custom {
+  background: var(--green);
+  color: var(--cream-on-dark);
+  padding-block: clamp(56px, 8vw, 110px);
+}
+.custom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.custom-media {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 26px 50px rgba(0, 0, 0, .3);
+}
+.custom-media img {
+  width: 100%;
+  height: clamp(320px, 38vw, 520px);
+  object-fit: cover;
+}
+.custom-copy .section-eyebrow { color: var(--brass-2); }
+.custom-copy > p {
+  color: rgba(240, 234, 220, .82);
+  max-width: 58ch;
+  margin-bottom: 14px;
+}
+.custom-copy .btn { margin-top: 18px; }
+
+/* ============================================================
+   ارتباط با ما
+   ============================================================ */
+.contact { padding-block: clamp(56px, 8vw, 110px); }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.contact-lead { color: var(--muted); max-width: 50ch; margin-bottom: 28px; }
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.contact-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.contact-label {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--brass);
+}
+.contact-list a { border-bottom: 1.5px solid transparent; transition: border-color .2s; }
+.contact-list a:hover { border-color: var(--brass); }
+
+.consult-form {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(24px, 3.4vw, 40px);
+  box-shadow: 0 26px 60px rgba(35, 40, 31, .1);
+}
+.consult-form h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  font-weight: 600;
+  font-size: .92rem;
+  margin-bottom: 8px;
+}
+.field label span { color: var(--brass); }
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 16px;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.field textarea { resize: vertical; min-height: 110px; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(53, 68, 58, .14);
+}
+.field input::placeholder,
+.field textarea::placeholder { color: #A9A496; }
+
+.field.has-error input,
+.field.has-error textarea { border-color: #B4482E; }
+.field-error {
+  margin-top: 6px;
+  font-size: .85rem;
+  color: #B4482E;
+  font-weight: 600;
+}
+
+.form-status {
+  margin-top: 16px;
+  font-weight: 600;
+  font-size: .93rem;
+  color: var(--green);
+}
+.form-status.is-success { color: #3E6B3B; }
+.form-status.is-error { color: #B4482E; }
+
+/* ============================================================
+   فوتر
+   ============================================================ */
+.site-footer {
+  background: var(--green-2);
+  color: var(--cream-on-dark);
+  padding-top: clamp(40px, 6vw, 72px);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr 1.2fr;
+  gap: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(30px, 4vw, 48px);
+}
+.footer-brand img { height: 84px; width: auto; margin-bottom: 16px; }
+.footer-brand p { color: rgba(240, 234, 220, .7); font-size: .93rem; max-width: 30ch; }
+
+.site-footer h4 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  color: var(--brass-2);
+}
+.footer-nav { display: flex; flex-direction: column; gap: 10px; }
+.footer-nav a, .footer-contact a {
+  display: block;
+  width: fit-content;
+  color: rgba(240, 234, 220, .8);
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.footer-nav a:hover, .footer-contact a:hover { color: #fff; border-color: var(--brass-2); }
+.footer-contact p {
+  margin-top: 10px;
+  color: rgba(240, 234, 220, .65);
+  font-size: .9rem;
+  max-width: 36ch;
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--line-light);
+  padding-block: 20px;
+  text-align: center;
+}
+.footer-bottom p { font-size: .85rem; color: rgba(240, 234, 220, .55); }
+
+/* ============================================================
+   انیمیشن ورود با اسکرول
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.reveal.is-in { opacity: 1; transform: none; }
+.reveal:nth-child(2) { transition-delay: .08s; }
+.reveal:nth-child(3) { transition-delay: .16s; }
+
+/* ---------- کاهش حرکت ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .orbit-badge > svg { animation: none; }
+  .btn, .product-card, .product-card img, .flip-inner { transition: none; }
+}
+
+/* ============================================================
+   ریسپانسیو
+   ============================================================ */
+@media (max-width: 1024px) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .main-nav, .header-cta { display: none; }
+  .nav-toggle { display: inline-flex; }
+
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-media { order: -1; }
+  .hero-media img { height: clamp(280px, 60vw, 420px); }
+  .orbit-badge { position: relative; inset: auto; bottom: auto; margin: 18px auto 0; }
+  .hero-title { font-size: clamp(2.4rem, 9vw, 3.4rem); }
+
+  .story-grid, .custom-grid, .contact-grid { grid-template-columns: 1fr; }
+  .story-media img, .custom-media img { height: clamp(260px, 52vw, 380px); }
+  .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+
+  .morph-content { top: 13%; }
+}
+
+@media (max-width: 560px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .product-card img { aspect-ratio: 4 / 3.4; }
+  .hero-actions .btn { width: 100%; }
+  .brand-name { display: none; }
+  .brand-logo { height: 40px; }
+}
+
+/* ============================================================
+   تماشای نزدیک (گالری محصول) — پورت بومی sneaker-product-hero
+   ============================================================ */
+.phero {
+  --phw: min(100%, 360px); /* عرض کارت عکس */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* شست‌وی رنگ هر اثر — با موقعیت ماوس نرم می‌شود */
+.ph-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity .8s ease;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 62% at calc(50% + var(--mx, 0%)) calc(52% + var(--my, 0%)),
+      color-mix(in oklab, var(--t) 42%, transparent), transparent 72%),
+    color-mix(in oklab, var(--t) 15%, var(--paper-2));
+}
+.ph-bg[data-on="true"] { opacity: 1; }
+
+.ph-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(240px, 32%) minmax(0, 1fr);
+  column-gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: clamp(56px, 8vw, 110px) clamp(20px, 6vw, 88px);
+}
+
+.ph-info { position: relative; z-index: 1; }
+.ph-eyebrow { margin: 0; font-size: .92rem; color: var(--muted); letter-spacing: .02em; }
+.ph-title { margin: .55rem 0 0; font-size: clamp(1.6rem, 2.6vw, 2.25rem); line-height: 1.3; }
+.ph-desc { margin: 1.15rem 0 0; max-width: 36ch; font-size: .98rem; line-height: 2; color: var(--muted); }
+.ph-label { display: block; margin-top: 1.7rem; font-size: .85rem; color: var(--muted); letter-spacing: .02em; }
+
+/* سواچ انتخاب اثر */
+.ph-swatches { display: flex; flex-wrap: wrap; gap: 14px; margin-top: .85rem; }
+.ph-swatch {
+  width: 34px; height: 34px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgba(35, 40, 31, .22);
+  transition: box-shadow .3s, transform .2s;
+}
+.ph-swatch:hover { transform: scale(1.08); }
+.ph-swatch[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 3px var(--sw),
+    inset 0 0 0 6px var(--paper-2),
+    inset 0 0 0 60px var(--sw);
+}
+
+/* بندانگشت‌های گالری + «+N» */
+.ph-thumbs { display: flex; align-items: center; gap: 14px; margin-top: .85rem; }
+.ph-thumb {
+  flex: none; width: 64px; height: 44px; padding: 0; border: 0; cursor: pointer;
+  border-radius: 8px; overflow: hidden; background: var(--paper);
+  transition: transform .25s;
+}
+.ph-thumb:hover { transform: translateY(-2px); }
+.ph-thumb .ph-view { background-color: var(--paper); }
+.ph-view { display: block; width: 100%; height: 100%; background-repeat: no-repeat; }
+.ph-more {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  padding: 0; border: 0; cursor: pointer; border-radius: 8px;
+  background: var(--ink); color: var(--paper); font: inherit; font-size: .95rem;
+  transition: transform .25s;
+}
+.ph-more:hover { transform: scale(1.08); }
+
+/* صحنه: کلمه‌ی بزرگ، کارت عکس، بازتاب کف، ذره‌بین */
+.ph-stage { position: relative; z-index: 1; min-height: clamp(460px, 66vh, 660px); }
+.ph-word {
+  position: absolute; left: 50%; top: 1%; translate: -50% 0; z-index: 0;
+  font-size: clamp(3rem, 7vw, 6rem); line-height: 1.15; font-weight: 800;
+  white-space: nowrap; pointer-events: none; user-select: none;
+  color: color-mix(in oklab, var(--t) 32%, transparent);
+}
+.ph-media {
+  position: absolute; left: 50%; top: 58%; translate: -50% -50%; z-index: 2;
+  width: var(--phw); aspect-ratio: 3 / 4;
+}
+.ph-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 16px;
+  box-shadow: 0 30px 70px -30px rgba(35, 40, 31, .4), 0 0 0 1px rgba(35, 40, 31, .08);
+}
+.ph-reflects {
+  position: absolute; top: 100%; left: 0; width: 100%; aspect-ratio: 3 / 4;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .6), transparent 58%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .6), transparent 58%);
+}
+.ph-reflect-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 16px;
+  transform: scaleY(-1);
+  filter: blur(1px);
+}
+.ph-float { position: absolute; inset: 0; }
+.ph-tilt { position: absolute; inset: 0; transform-style: preserve-3d; }
+.ph-sheen {
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%) 130% 0 / 300% 100% no-repeat;
+}
+.ph-floor {
+  position: absolute; left: 50%; top: 58%; translate: -50% 0; z-index: 1;
+  width: min(62%, 300px); height: 28px;
+  margin-top: calc(var(--phw) * .667);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(35, 40, 31, .22), transparent);
+  filter: blur(4px);
+}
+.ph-loupe {
+  position: absolute; left: 0; top: 0; z-index: 5;
+  width: max(130px, 42%); aspect-ratio: 1;
+  border-radius: 50%; overflow: hidden;
+  visibility: hidden; opacity: 0; pointer-events: none;
+  background: color-mix(in oklab, var(--t) 18%, var(--paper));
+  box-shadow: 0 0 0 2px var(--paper), 0 18px 44px -12px rgba(0, 0, 0, .4);
+}
+.ph-loupe > span { position: absolute; inset: 0; background-repeat: no-repeat; }
+
+.ph-hint {
+  position: absolute; inset-inline-start: 3%; bottom: 3%; z-index: 3;
+  font-size: .8rem; color: var(--muted); pointer-events: none;
+  transition: opacity .5s;
+}
+.ph-hint[data-seen="true"] { opacity: 0; }
+.ph-hint-touch { display: none; }
+@media (pointer: fine)   { .ph-stage { cursor: zoom-in; } }
+@media (pointer: coarse) { .ph-hint-fine { display: none; } .ph-hint-touch { display: inline; } }
+
+/* مودال گالری */
+.ph-viewer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; }
+.ph-viewer[hidden] { display: none; }
+.ph-scrim {
+  position: absolute; inset: 0; padding: 0; border: 0; cursor: zoom-out;
+  background: color-mix(in oklab, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.ph-box { position: relative; width: min(880px, 100%); display: flex; flex-direction: column; gap: 14px; }
+.ph-vbar { display: flex; align-items: center; gap: 12px; font-size: .95rem; }
+.ph-vbar strong { font-weight: 700; }
+.ph-vbar span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ph-vbtn {
+  width: 40px; height: 40px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--paper); color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(35, 40, 31, .14);
+  transition: transform .2s;
+}
+.ph-vbtn:hover { transform: scale(1.08); }
+.ph-vbtn svg { width: 18px; height: 18px; }
+.ph-close { margin-inline-start: auto; }
+.ph-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 72vh;
+  border-radius: 14px; overflow: hidden; cursor: zoom-in;
+  background:
+    radial-gradient(60% 70% at 50% 55%, color-mix(in oklab, var(--t) 38%, transparent), transparent 75%),
+    color-mix(in oklab, var(--t) 14%, var(--paper));
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .35);
+}
+.ph-frame[data-zoom="true"] { cursor: zoom-out; }
+.ph-frame .ph-view { position: absolute; inset: 0; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.ph-nav-prev, .ph-nav-next { position: absolute; top: 50%; translate: 0 -50%; }
+.ph-nav-prev { right: 14px; }  /* RTL: قبلی سمت راست */
+.ph-nav-next { left: 14px; }   /* RTL: بعدی سمت چپ */
+.ph-rail { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.ph-rail button {
+  flex: none; width: 76px; height: 48px; padding: 0; border: 0; cursor: pointer;
+  border-radius: 8px; overflow: hidden; opacity: .55; transition: opacity .2s;
+  background: color-mix(in oklab, var(--t) 12%, var(--paper));
+}
+.ph-rail button[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
+
+/* موبایل: اثر بالا، مشخصات پایین */
+@media (max-width: 860px) {
+  .phero { --phw: min(66%, 280px); }
+  .ph-body {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+    padding: 40px 20px 64px;
+    align-items: start;
+  }
+  .ph-stage { order: -1; min-height: clamp(460px, 115vw, 540px); }
+  .ph-word { font-size: clamp(2.4rem, 13vw, 4rem); top: 0; }
+  .ph-desc { max-width: none; }
+  .ph-hint { bottom: 1%; }
+  .ph-viewer { padding: 12px; }
+  .ph-rail button { width: 60px; height: 40px; }
+  .ph-nav-prev { right: 8px; }
+  .ph-nav-next { left: 8px; }
+  .ph-vbtn { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phero *, .phero *::before, .phero *::after { transition: none !important; animation: none !important; }
+}

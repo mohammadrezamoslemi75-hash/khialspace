@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدیریت فضای خیال</title>
+  <link rel="icon" type="image/png" href="/assets/img/logo-mark.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- لاگین -->
+  <div class="login" id="loginBox">
+    <form class="login-card" id="loginForm">
+      <img class="login-logo" src="/assets/img/logo-mark-nav.png" alt="">
+      <h1>مدیریت فضای خیال</h1>
+      <label>
+        <span>نام کاربری</span>
+        <input type="text" id="user" autocomplete="username" required>
+      </label>
+      <label>
+        <span>رمز عبور</span>
+        <span class="pass-wrap">
+          <input type="password" id="pass" autocomplete="current-password" required>
+          <button type="button" id="passEye" class="pass-eye" aria-label="نمایش رمز" aria-pressed="false" tabindex="-1">
+            <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-shut" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.5 10.5 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a19.8 19.8 0 0 1-3.22 4.56"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </span>
+      </label>
+      <button type="submit">ورود</button>
+      <p class="login-err" id="loginErr" hidden>نام کاربری یا رمز درست نیست</p>
+    </form>
+  </div>
+
+  <!-- داشبورد -->
+  <div class="dash" id="dash" hidden>
+    <header class="top">
+      <b>فضای خیال</b>
+      <nav>
+        <button type="button" id="tabOrders" class="on">سفارش‌ها</button>
+        <button type="button" id="tabProducts">محصولات</button>
+        <button type="button" id="tabCustomers">مشتریان</button>
+      </nav>
+      <div class="stats" id="stats"></div>
+      <button type="button" class="ghost" id="logoutBtn">خروج</button>
+    </header>
+
+    <!-- سفارش‌ها -->
+    <section id="ordersPane" class="pane">
+      <div class="bar">
+        <input type="search" id="q" placeholder="جستجو: کد، نام، تلفن…">
+        <select id="status">
+          <option value="all">همه</option>
+          <option value="pending">در انتظار پرداخت</option>
+          <option value="paid">پرداخت‌شده</option>
+          <option value="shipped">ارسال‌شده</option>
+          <option value="cancelled">لغوشده</option>
+        </select>
+        <button type="button" id="reloadBtn" class="ghost">↻ بازخوانی</button>
+        <button type="button" id="syncBtn" class="ghost" hidden title="پرداخت‌هایی که مشتری در درگاه انجام داده ولی برگشت به سایت نرسیده است">⟳ بررسی پرداخت‌های تأییدنشده</button>
+      </div>
+      <p class="pay-msg" id="payMsg" role="status" hidden></p>
+      <div class="table-wrap">
+        <table id="ordersTable">
+          <thead>
+            <tr>
+              <th>کد</th><th>تاریخ</th><th>مشتری</th><th>تلفن</th><th>آدرس</th>
+              <th>اقلام</th><th>مبلغ</th><th>وضعیت</th><th>تغییر وضعیت</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+        <p class="empty" id="ordersEmpty" hidden>سفارشی نیست.</p>
+      </div>
+    </section>
+
+    <!-- محصولات -->
+    <section id="productsPane" class="pane" hidden>
+      <div class="table-wrap">
+        <table id="productsTable">
+          <thead>
+            <tr><th>محصول</th><th>قیمت (تومان)</th><th>موجودی</th><th>فعال</th><th></th></tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+      <p class="hint">قیمت/موجودی که اینجا ذخیره کنید، همان لحظه در سایت دیده می‌شود.</p>
+    </section>
+
+    <!-- مشتریان (از «ورود / ثبت‌نام» سایت) -->
+    <section id="customersPane" class="pane" hidden>
+      <div class="table-wrap">
+        <table id="customersTable">
+          <thead>
+            <tr><th>نام کاربری</th><th>نام</th><th>تلفن</th><th>ایمیل</th><th>تاریخ ثبت‌نام</th><th>سفارش‌ها</th></tr>
+          </thead>
+          <tbody id="customersBody"></tbody>
+        </table>
+        <p class="empty" id="customersEmpty" hidden>هنوز مشتری ثبت‌نام نکرده است.</p>
+      </div>
+      <p class="hint">مشتریان از بخش «ورود / ثبت‌نام» سایت حساب می‌سازند. رمز عبور مشتری جایی نمایش داده نمی‌شود.</p>
+    </section>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
