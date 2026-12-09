@@ -477,6 +477,7 @@
     var el = body.querySelector(".ska-form input") || body.querySelector(".ska-tab");
     if (el) el.focus({ preventScroll: true });
   }
+  var readyDone = false, awaitingReady = false;
   function open() {
     build();
     view = "login";
@@ -487,8 +488,15 @@
     if (window.KH_shop && window.KH_shop.closeCard) window.KH_shop.closeCard();
     /* اول پنجره دیده شود، بعد محتوا ساخته شود: جای نشانگرِ تب به اندازه‌های واقعی نیاز دارد */
     overlay.hidden = false;
-    render();
     document.documentElement.classList.add("ska-open");
+    if (!readyDone) {
+      /* تا بررسیِ نشست تمام شود فرم ورود نشان داده نمی‌شود؛ کاربری که وارد شده
+         و در همان لحظه‌ی اول روی «ورود» زده، فرم ورود نمی‌بیند */
+      awaitingReady = true;
+      body.innerHTML = '<p class="ska-empty">' + esc(t("loading")) + "</p>";
+      return;
+    }
+    render();
     focusFirst();
   }
   function close() {
@@ -815,7 +823,7 @@
   window.KH_refreshLang = function () {
     if (prevRefresh) prevRefresh();
     syncNav();
-    if (overlay && !overlay.hidden) render();
+    if (overlay && !overlay.hidden && !awaitingReady) render();
   };
 
   /* برای shop.js: بازکردن پنجره (مثلاً از داخل فرم تسویه) و وضعیت جاری */
@@ -824,6 +832,18 @@
     get user() { return user; },
     ready: api("/api/auth/me")
       .then(function (r) { setUser(r.user || null); return user; })
-      .catch(function () { return null; }),
+      .catch(function () { return null; })
+      .then(function (u) {
+        /* پنجره‌ای که پیش از پایانِ بررسی نشست باز شده، حالا با وضعیت درست ساخته می‌شود */
+        readyDone = true;
+        if (awaitingReady) {
+          awaitingReady = false;
+          if (overlay && !overlay.hidden) {
+            render();
+            focusFirst();
+          }
+        }
+        return u;
+      }),
   };
 })();
