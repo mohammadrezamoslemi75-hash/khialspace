@@ -10,7 +10,8 @@
     "backup": "bash scripts/backup.sh",
     "genhash": "node scripts/genhash.js",
     "mockpay": "node scripts/mock-zarinpal.js",
-    "test": "node scripts/test-payment.js"
+    "test": "node scripts/test-payment.js",
+    "test:sandbox": "node scripts/test-sandbox.js"
   },
   "engines": {
     "node": ">=22.13.0"
