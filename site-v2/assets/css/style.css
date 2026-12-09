@@ -966,6 +966,8 @@ html.kh-dark .ska {
 .ska-field[data-bad] input { box-shadow: inset 0 0 0 1px var(--gn-bad), 0 0 0 3px color-mix(in srgb, var(--gn-bad) 14%, transparent); }
 .ska-field[data-bad] > span { color: var(--gn-bad); }
 .ska-hint { font-size: 11.5px; line-height: 1.8; font-weight: 400; color: var(--gn-muted); }
+/* پیامِ «ثبت سفارش فقط با حساب کاربری» بالای فرم ورود، وقتی مهمان از تسویه آمده است */
+.ska-why { margin-top: 16px; padding: 9px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.8; color: var(--gn-ink); background: color-mix(in srgb, var(--gn-card) 22%, transparent); box-shadow: inset 0 0 0 1px var(--gn-line); }
 .ska-fine { font-size: 11.5px; line-height: 1.9; color: var(--gn-muted); }
 .ska-link { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 /* چشمِ رمز داخل فیلد */

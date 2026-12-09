@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  window.KH_JS_VER = 42; /* نشانگر نسخه‌ی در حال اجرا — برای تشخیص JS کهنه در مرورگر داخلی */
+  window.KH_JS_VER = 43; /* نشانگر نسخه‌ی در حال اجرا — برای تشخیص JS کهنه در مرورگر داخلی */
 
   var P = window.KHIAL_PRODUCTS || [];
   var T = window.KHIAL_TEXT;
@@ -1066,6 +1066,13 @@
   function setDrawer(o) {
     /* پس از ثبت سفارش تا «سفارش جدید»، فرم تسویه دوباره باز نمی‌شود */
     if (o && ordered) return;
+    /* ثبت سفارش فقط با حساب کاربری (قانون روی سرور هم هست): مهمان به‌جای فرم، پنجره‌ی
+       ورود/ثبت‌نام را می‌بیند و بعد از ورود، خودش به تسویه برمی‌گردد. حالت نمایشی
+       (بدون بکند) حساب کاربری ندارد و مثل قبل کار می‌کند. */
+    if (o && window.KH_BACKEND_ON && !signedIn()) {
+      if (window.KH_AUTH) window.KH_AUTH.open("checkout");
+      return;
+    }
     drawer = o;
     skcScene.setAttribute("data-drawer", o ? "" : "false");
     if (!o) skcScene.removeAttribute("data-drawer");
@@ -1078,6 +1085,9 @@
     if (o) window.setTimeout(function () { skcDrawer.querySelector("input").focus({ preventScroll: true }); }, reduced() ? 0 : 750);
     updateChead();
   }
+
+  /* کاربرِ واردشده (account.js) — مبنایِ اجباری‌بودنِ حساب برای ثبت سفارش */
+  function signedIn() { return !!(window.KH_AUTH && window.KH_AUTH.user); }
 
   function validate() {
     var en = function (s) { return String(s).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }); };
@@ -1186,6 +1196,13 @@
              بکند از ابتدا در دسترس نبوده (انتهای همین تابع). */
           go = ""; skcPay.removeAttribute("data-go");
           showErr(orderErrText(err));
+          /* نشست در فاصله‌ی بازبودن فرم منقضی شده است: وضعیت حساب از سرور تازه می‌شود و
+             اگر واقعاً وارد نشده، پنجره‌ی ورود می‌آید (فرم تسویه‌ی مهمان بسته می‌شود) */
+          if (err && err.status === 401 && window.KH_AUTH) {
+            window.KH_AUTH.refresh(function (u) {
+              if (!u) window.KH_AUTH.open("checkout");
+            });
+          }
         });
       return;
     }
@@ -1202,6 +1219,7 @@
   function orderErrText(err) {
     var s = err && err.status;
     if (s === 429) return L("درخواست‌های زیاد — یک دقیقه صبر کنید و دوباره امتحان کنید.", "Too many requests — wait a minute and try again.");
+    if (s === 401) return L("برای ثبت سفارش، اول وارد حساب کاربری شوید یا حساب بسازید.", "Sign in or create an account to place your order.");
     if (s === 400 || s === 404 || s === 413) {
       return en() ? "Order could not be placed — please check the fields and try again." : err.message || "ثبت سفارش انجام نشد؛ دوباره تلاش کنید.";
     }
@@ -1305,11 +1323,12 @@
     el.innerHTML = u
       ? L("خرید با حساب: ", "Signed in as ") + "<b>" + escHtml(u.name) + "</b>" +
         ' · <button type="button" class="skc-acct-btn" id="skcAcctBtn">' + L("حساب من", "My account") + "</button>"
-      : L("حساب دارید؟ ", "Have an account? ") +
-        '<button type="button" class="skc-acct-btn" id="skcAcctBtn">' + L("وارد شوید", "Sign in") + "</button>" +
-        L(" تا مشخصات‌تان خودکار پر شود.", " to fill in your details.");
+      : L("ثبت سفارش فقط با حساب کاربری: ", "Orders need an account: ") +
+        '<button type="button" class="skc-acct-btn" id="skcAcctBtn">' + L("وارد شوید یا حساب بسازید", "Sign in or create one") + "</button>";
   }
   function applyAccount(u) {
+    /* از حساب بیرون آمد، در حالی که فرم تسویه باز است: فرمِ مهمان بسته می‌شود */
+    if (!u && drawer && window.KH_BACKEND_ON) setDrawer(false);
     ["name", "phone", "email", "address"].forEach(function (k) {
       if (!u || !u[k]) return;
       details[k] = u[k];
@@ -1325,6 +1344,7 @@
     goHome: goHome,
     closeCard: closeCard,
     payAgain: payAgain, /* برای account.js: دکمه‌ی پرداخت در «سفارش‌های من» */
+    checkout: openCheckout, /* برای account.js: ادامه‌ی تسویه بعد از ورود/ثبت‌نامِ اجباری */
   });
 
   /* برش تصویر جایگاه fly با اندازه ثابت CSS انجام می‌شود؛ اینجا فقط تیتر صفحه.

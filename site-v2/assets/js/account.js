@@ -72,6 +72,7 @@
     noOrders: ["با این حساب هنوز سفارشی ثبت نشده است.", "No orders with this account yet."],
     orderWord: ["کد سفارش ", "Order "],
     created: ["حساب شما ساخته شد؛ مشخصات‌تان از این پس در تسویه خودکار پر می‌شود.", "Your account is ready — your details will fill in automatically at checkout."],
+    whyCheckout: ["ثبت سفارش فقط با حساب کاربری. وارد شوید یا حساب بسازید تا به تسویه برگردید.", "Orders are placed with an account only. Sign in or create one to continue to checkout."],
     passChanged: ["رمز عبور تغییر کرد.", "Your password has been changed."],
     vUsername: ["نام کاربری باید ۳ تا ۳۲ نویسه باشد: حروف فارسی/انگلیسی، عدد، _ و . — و حداقل یک حرف.", "Username must be 3–32 characters: Persian/English letters, digits, _ and . — with at least one letter."],
     vPassShort: ["رمز عبور باید حداقل ۸ نویسه باشد.", "Password must be at least 8 characters."],
@@ -227,6 +228,7 @@
   var orders = null;
   var busy = false;
   var notice = ""; /* پیام موفقیتِ یک‌بارمصرف بالای حساب */
+  var why = ""; /* «checkout» = مهمان برای تسویه آمده است؛ بعد از ورود/ثبت‌نام به تسویه برمی‌گردد */
   var savedTimer = 0;
 
   function setUser(u) {
@@ -412,7 +414,9 @@
   }
   /* محتوای زیر تب‌های ورود/ثبت‌نام */
   function guestContent(name) {
-    return name === "login" ? loginForm() : registerForm();
+    /* مهمانی که برای تسویه آمده، دلیلِ اجباری‌بودنِ ورود را بالای فرم می‌بیند */
+    return (why === "checkout" ? '<p class="ska-why">' + esc(t("whyCheckout")) + "</p>" : "") +
+      (name === "login" ? loginForm() : registerForm());
   }
   function render() {
     if (!card) return;
@@ -478,8 +482,10 @@
     if (el) el.focus({ preventScroll: true });
   }
   var readyDone = false, awaitingReady = false;
-  function open() {
+  function open(reason) {
     build();
+    /* reason = "checkout": مهمان از فرم تسویه آمده است؛ بعد از ورود به تسویه برمی‌گردد */
+    why = reason === "checkout" ? "checkout" : "";
     view = "login";
     tab = "profile";
     orders = null;
@@ -500,10 +506,15 @@
     focusFirst();
   }
   function close() {
+    why = ""; /* بستنِ پنجره بدون ورود، قصدِ «ادامه‌ی تسویه» را هم پاک می‌کند */
     if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
     document.documentElement.classList.remove("ska-open");
     btn.focus({ preventScroll: true });
+  }
+  /* بعد از ورود/ثبت‌نامی که برای تسویه آمده بود، همین حالا فرم تسویه باز می‌شود */
+  function resumeCheckout() {
+    if (window.KH_shop && window.KH_shop.checkout) window.KH_shop.checkout();
   }
   function pop() {
     btn.classList.remove("sk-acctbtn--pop");
@@ -747,8 +758,10 @@
       if (bad.length) return markBad(form, bad);
       send("/api/auth/login", { user: u, pass: p }, function (r) {
         setUser(r.user);
+        var goCheckout = why === "checkout";
         close();
         pop();
+        if (goCheckout) resumeCheckout();
       });
       return;
     }
@@ -770,6 +783,12 @@
       if (probs.length) return markBad(form, probs);
       send("/api/auth/register", { username: username, password: pass, name: name, phone: phone, email: email, address: address }, function (r) {
         setUser(r.user);
+        /* اگر برای تسویه آمده بود: پنجره بسته می‌شود و فرم تسویه با مشخصات تازه‌اش باز می‌شود */
+        if (why === "checkout") {
+          close();
+          resumeCheckout();
+          return;
+        }
         notice = t("created");
         tab = "profile";
         render();
@@ -830,6 +849,13 @@
   window.KH_AUTH = {
     open: open,
     get user() { return user; },
+    /* وضعیت حساب از سرور تازه می‌شود — برای وقتی که نشست در فاصله‌ی بازبودن فرم تسویه منقضی شده است */
+    refresh: function (done) {
+      return api("/api/auth/me")
+        .then(function (r) { setUser(r.user || null); return user; })
+        .catch(function () { return user; })
+        .then(function (u) { if (done) done(u); return u; });
+    },
     ready: api("/api/auth/me")
       .then(function (r) { setUser(r.user || null); return user; })
       .catch(function () { return null; })

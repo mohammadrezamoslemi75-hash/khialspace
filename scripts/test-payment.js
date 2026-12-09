@@ -49,12 +49,28 @@ function http(base, url, opts) {
 }
 
 var ITEM = { productId: "candles", variantKey: "", qty: 1 };
+var CUSTOMER = { name: "خریدار آزمایشی", phone: "09120000001", address: "تهران، خیابان آزمایشی ۱", email: "" };
 function newOrder(jar, extra) {
   return http(SITE, "/api/orders", {
     method: "POST",
     jar: jar,
-    body: { customer: { name: "خریدار آزمایشی", phone: "09120000001", address: "تهران، خیابان آزمایشی ۱", email: "" }, items: extra || [ITEM] },
+    body: { customer: CUSTOMER, items: extra || [ITEM] },
   });
+}
+/* ثبت سفارش فقط با حساب کاربری است: هر سناریویی که سفارش می‌سازد اول یک خریدارِ تازه
+   (نام کاربری و موبایلِ یکتا) ثبت‌نام و وارد می‌کند. خروجی: {jar, username} */
+var buyerSeq = 0;
+async function buyer(base) {
+  buyerSeq += 1;
+  var username = "buyer_" + buyerSeq; /* خط تیره در نام کاربری مجاز نیست */
+  var pass = "buyer-pass-" + buyerSeq;
+  var phone = "091200001" + String(buyerSeq).padStart(2, "0");
+  var jar = {};
+  var reg = await http(base, "/api/auth/register", { method: "POST", body: { username: username, password: pass, name: "خریدار آزمایشی " + buyerSeq, phone: phone, email: "", address: "" } });
+  if (reg.status !== 200) throw new Error("buyer register failed " + reg.status + " " + ((reg.json && reg.json.message) || ""));
+  var login = await http(base, "/api/auth/login", { jar: jar, method: "POST", body: { user: username, pass: pass } });
+  if (login.status !== 200) throw new Error("buyer login failed " + login.status);
+  return { jar: jar, username: username };
 }
 function authorityOf(payUrl) { return /StartPay\/([^/?#]+)/.exec(payUrl)[1]; }
 
@@ -110,16 +126,19 @@ async function waitUp(base) {
   var h = await http(SITE, "/api/health");
   check("درگاه روشن و در حالت سندباکس شناخته می‌شود", h.json.gateway === true && h.json.sandbox === true, h.json);
 
-  /* ---------- 2: ثبت سفارش مهمان → شروع پرداخت ---------- */
-  var guest = {};
-  var o1 = await newOrder(guest);
+  /* ---------- 2: ثبت سفارش فقط با حساب کاربری ---------- */
+  var denied = await newOrder({}); /* بدون ورود به حساب */
+  check("ثبت سفارش مهمان رد می‌شود (ورود/ثبت‌نام اجباری)", denied.status === 401 && !!denied.json && denied.json.error === "login-required", denied.json);
+  var b1 = await buyer(SITE);
+  var o1 = await newOrder(b1.jar);
   var payUrl1 = o1.json.payUrl;
   check("ثبت سفارش: نشانی پرداخت از درگاه می‌آید", o1.status === 200 && /^http:\/\/127\.0\.0\.1:8098\/pg\/StartPay\//.test(payUrl1), o1.json);
-  check("ثبت سفارش: کوکی نشست برای همین مرورگر ست می‌شود (پرداخت مجدد)", !!guest.cookie, guest.cookie);
+  check("ثبت سفارش: کوکی نشست برای همین مرورگر ست می‌شود (پرداخت مجدد)", !!b1.jar.cookie, b1.jar.cookie);
   var login = await http(SITE, "/api/admin/login", { jar: admin, method: "POST", body: { user: ADMIN_USER, pass: ADMIN_PASS } });
   if (login.status !== 200) throw new Error("admin login failed " + login.status);
   var a1 = await adminOrder(o1.json.orderCode);
   check("سفارش در انتظار پرداخت با یک تلاشِ «شروع‌شده»", a1 && a1.status === "pending" && a1.payments.length === 1 && a1.payments[0].status === "started" && a1.payments[0].amount === a1.total, a1 && a1.payments);
+  check("سفارش به حسابِ صاحبش وصل می‌شود", !!a1 && a1.username === b1.username, a1 && a1.username);
 
   /* ---------- 3: پرداخت موفق ---------- */
   var done1 = await throughGateway(payUrl1, "pay");
@@ -137,13 +156,13 @@ async function waitUp(base) {
   check("پیگیری عمومی: وضعیت پرداخت‌شده و بدون داده‌ی خصوصی", track.json.status === "paid" && Object.keys(track.json).sort().join() === "code,createdAt,items,status,total", track.json);
 
   /* ---------- 5: لغو در درگاه ---------- */
-  var o2 = await newOrder(guest);
+  var o2 = await newOrder(b1.jar);
   var canc = await throughGateway(o2.json.payUrl, "cancel");
   var c2 = await adminOrder(o2.json.orderCode);
   check("لغو پرداخت → سفارش در انتظار می‌ماند و تلاش «ناموفق»", /pay=canceled&order=/.test(canc.location || "") && c2.status === "pending" && c2.payments[0].status === "failed", { loc: canc.location, p: c2.payments[0] });
 
   /* ---------- 6: پرداخت مجدد از همین مرورگر ---------- */
-  var retry = await http(SITE, "/api/orders/" + o2.json.orderCode + "/pay", { jar: guest, method: "POST" });
+  var retry = await http(SITE, "/api/orders/" + o2.json.orderCode + "/pay", { jar: b1.jar, method: "POST" });
   var ok2 = await throughGateway(retry.json.payUrl, "pay");
   var p2 = await adminOrder(o2.json.orderCode);
   check("پرداخت مجدد: authority تازه، تلاش قبلی همان‌جا می‌ماند، سفارش پرداخت می‌شود", retry.status === 200 && authorityOf(retry.json.payUrl) !== authorityOf(o2.json.payUrl) && /pay=ok/.test(ok2.location || "") && p2.status === "paid" && p2.payments.length === 2 && p2.payments[0].status === "failed" && p2.payments[1].status === "paid", p2.payments);
@@ -154,10 +173,12 @@ async function waitUp(base) {
 
   /* ---------- 8: اجازه‌ی پرداخت مجدد ---------- */
   var ua = {}, ub = {}, stranger = {};
-  await http(SITE, "/api/auth/register", { method: "POST", body: { username: "buyer-a", password: "buyer-pass-1", name: "خریدار الف", phone: "09120000002", email: "", address: "" } });
-  await http(SITE, "/api/auth/register", { method: "POST", body: { username: "buyer-b", password: "buyer-pass-1", name: "خریدار ب", phone: "09120000003", email: "", address: "" } });
-  await http(SITE, "/api/auth/login", { jar: ua, method: "POST", body: { user: "buyer-a", pass: "buyer-pass-1" } });
-  await http(SITE, "/api/auth/login", { jar: ub, method: "POST", body: { user: "buyer-b", pass: "buyer-pass-1" } });
+  /* نام کاربری فقط با حروف، عدد، _ و . — و نتیجه‌ی ثبت‌نام/ورود بررسی می‌شود */
+  var regA = await http(SITE, "/api/auth/register", { method: "POST", body: { username: "buyer_a", password: "buyer-pass-1", name: "خریدار الف", phone: "09120000002", email: "", address: "" } });
+  var regB = await http(SITE, "/api/auth/register", { method: "POST", body: { username: "buyer_b", password: "buyer-pass-1", name: "خریدار ب", phone: "09120000003", email: "", address: "" } });
+  var logA = await http(SITE, "/api/auth/login", { jar: ua, method: "POST", body: { user: "buyer_a", pass: "buyer-pass-1" } });
+  var logB = await http(SITE, "/api/auth/login", { jar: ub, method: "POST", body: { user: "buyer_b", pass: "buyer-pass-1" } });
+  check("دو حسابِ جدا برای آزمونِ اجازه‌ی پرداخت: ثبت‌نام و ورودِ هر دو موفق", regA.status === 200 && regB.status === 200 && logA.status === 200 && logB.status === 200, [regA.status, regB.status, logA.status, logB.status]);
   var oa = await newOrder(ua);
   var s1 = await http(SITE, "/api/orders/" + oa.json.orderCode + "/pay", { method: "POST", body: {} });
   var s2 = await http(SITE, "/api/orders/" + oa.json.orderCode + "/pay", { jar: stranger, method: "POST", body: {} });
@@ -167,9 +188,9 @@ async function waitUp(base) {
   check("صاحب سفارش (واردشده) → پرداخت مجدد مجاز", s4.status === 200 && /StartPay\//.test(s4.json.payUrl), s4.json);
 
   /* ---------- 9: پرداخت تکراری (دو صفحه‌ی پرداخت برای یک سفارش) ---------- */
-  var og = {};
-  var og1 = await newOrder(og);
-  var og2 = await http(SITE, "/api/orders/" + og1.json.orderCode + "/pay", { jar: og, method: "POST", body: {} });
+  var og = await buyer(SITE);
+  var og1 = await newOrder(og.jar);
+  var og2 = await http(SITE, "/api/orders/" + og1.json.orderCode + "/pay", { jar: og.jar, method: "POST", body: {} });
   var g1 = await throughGateway(og1.json.payUrl, "pay");
   var g2 = await throughGateway(og2.json.payUrl, "pay");
   var pg = await adminOrder(og1.json.orderCode);
@@ -177,8 +198,8 @@ async function waitUp(base) {
   check("دو پرداخت برای یک سفارش: اولی اعمال، دومی «duplicate» (برای برگشت وجه)", pg.status === "paid" && pg.paymentRef === r1 && pg.payments.filter(function (x) { return x.status === "paid"; }).length === 1 && pg.payments.filter(function (x) { return x.status === "duplicate"; }).length === 1, pg.payments);
 
   /* ---------- 10: برگشت با متد POST و بدنه‌ی JSON ---------- */
-  var op = {};
-  var op1 = await newOrder(op);
+  var op = await buyer(SITE);
+  var op1 = await newOrder(op.jar);
   var authP = authorityOf(op1.json.payUrl);
   await http(MOCK, MOCK + "/mock/mark-paid/" + authP, { method: "POST", body: {} });
   var postCb = await http(SITE, SITE + "/api/payment/callback", { method: "POST", body: { Authority: authP, Status: "OK" } });
@@ -186,8 +207,8 @@ async function waitUp(base) {
   check("برگشت POST/JSON هم پذیرفته می‌شود", /pay=ok/.test(postCb.location || "") && pp.status === "paid", postCb.location);
 
   /* ---------- 11: سفارشِ لغوشده و پرداختِ دیرهنگام ---------- */
-  var oc = {};
-  var oc1 = await newOrder(oc);
+  var oc = await buyer(SITE);
+  var oc1 = await newOrder(oc.jar);
   var rowC = await adminOrder(oc1.json.orderCode);
   await http(SITE, "/api/admin/orders/" + rowC.id, { jar: admin, method: "PATCH", body: { status: "cancelled" } });
   await throughGateway(oc1.json.payUrl, "pay");
@@ -195,8 +216,8 @@ async function waitUp(base) {
   check("پرداختِ سفارشِ لغوشده: سفارش لغو می‌ماند و پول «duplicate»", pc.status === "cancelled" && pc.payments[0].status === "duplicate", pc.payments);
 
   /* ---------- 12: لینک پرداخت از پنل ---------- */
-  var ol = {};
-  var ol1 = await newOrder(ol);
+  var ol = await buyer(SITE);
+  var ol1 = await newOrder(ol.jar);
   var rowL = await adminOrder(ol1.json.orderCode);
   var link = await http(SITE, "/api/admin/orders/" + rowL.id + "/pay-link", { jar: admin, method: "POST", body: {} });
   var nolink = await http(SITE, "/api/admin/orders/" + rowL.id + "/pay-link", { method: "POST", body: {} });
@@ -205,8 +226,8 @@ async function waitUp(base) {
   check("لینک پرداخت (فقط ادمین): مشتری با آن پرداخت می‌کند", nolink.status === 401 && link.status === 200 && /pay=ok/.test(gl.location || "") && pl.status === "paid", { link: link.status, nolink: nolink.status, loc: gl.location });
 
   /* ---------- 13: پرداختِ تأییدنشده (مشتری پرداخته ولی برگشت نرسیده) ---------- */
-  var ou = {};
-  var ou1 = await newOrder(ou);
+  var ou = await buyer(SITE);
+  var ou1 = await newOrder(ou.jar);
   var authU = authorityOf(ou1.json.payUrl);
   await http(MOCK, MOCK + "/mock/mark-paid/" + authU, { method: "POST", body: {} });
   var beforeSync = await adminOrder(ou1.json.orderCode);
@@ -222,8 +243,8 @@ async function waitUp(base) {
   check("بررسی تأییدنشده‌ها فقط با ورود ادمین", syncNo.status === 401, syncNo.status);
 
   /* ---------- 14: «پرداخت‌شده» با دست ادمین ---------- */
-  var om = {};
-  var om1 = await newOrder(om);
+  var om = await buyer(SITE);
+  var om1 = await newOrder(om.jar);
   var rowM = await adminOrder(om1.json.orderCode);
   await http(SITE, "/api/admin/orders/" + rowM.id, { jar: admin, method: "PATCH", body: { status: "paid" } });
   var pm = await adminOrder(om1.json.orderCode);
@@ -231,12 +252,12 @@ async function waitUp(base) {
 
   /* ---------- 15: قطعی درگاه هنگام ثبت سفارش ---------- */
   await http(MOCK, MOCK + "/mock/down", { method: "POST", body: { on: true } });
-  var od = {};
-  var od1 = await newOrder(od);
-  var downPay = await http(SITE, "/api/orders/" + od1.json.orderCode + "/pay", { jar: od, method: "POST", body: {} });
+  var od = await buyer(SITE);
+  var od1 = await newOrder(od.jar);
+  var downPay = await http(SITE, "/api/orders/" + od1.json.orderCode + "/pay", { jar: od.jar, method: "POST", body: {} });
   await http(MOCK, MOCK + "/mock/down", { method: "POST", body: { on: false } });
   var pd = await adminOrder(od1.json.orderCode);
-  var upPay = await http(SITE, "/api/orders/" + od1.json.orderCode + "/pay", { jar: od, method: "POST", body: {} });
+  var upPay = await http(SITE, "/api/orders/" + od1.json.orderCode + "/pay", { jar: od.jar, method: "POST", body: {} });
   var gd = await throughGateway(upPay.json.payUrl, "pay");
   var pd2 = await adminOrder(od1.json.orderCode);
   check(
@@ -249,7 +270,7 @@ async function waitUp(base) {
   var prod = await http(SITE, "/api/admin/products", { jar: admin });
   var first = prod.json[0];
   await http(SITE, "/api/admin/products/" + first.id, { jar: admin, method: "PATCH", body: { price: 100000001 } });
-  var big = await http(SITE, "/api/orders", { method: "POST", body: { customer: { name: "خریدار آزمایشی", phone: "09120000001", address: "تهران، خیابان آزمایشی ۱", email: "" }, items: [{ productId: first.id, qty: 1 }] } });
+  var big = await http(SITE, "/api/orders", { jar: ua, method: "POST", body: { customer: CUSTOMER, items: [{ productId: first.id, qty: 1 }] } });
   await http(SITE, "/api/admin/products/" + first.id, { jar: admin, method: "PATCH", body: { price: first.price } });
   check("مبلغ بالای ۱۰۰ میلیون تومان با پیام رد می‌شود", big.status === 400 && big.json.error === "over-limit", big.json);
 
@@ -257,17 +278,19 @@ async function waitUp(base) {
   server.kill();
   var server2 = startServer(PORT2, { ZARINPAL_MERCHANT: "" });
   await waitUp(SITE2);
-  var offJar = {};
-  var off = await http(SITE2, "/api/orders", { jar: offJar, method: "POST", body: { customer: { name: "خریدار آزمایشی", phone: "09120000001", address: "تهران، خیابان آزمایشی ۱", email: "" }, items: [ITEM] } });
+  var offDenied = await http(SITE2, "/api/orders", { method: "POST", body: { customer: CUSTOMER, items: [ITEM] } });
+  var offB = await buyer(SITE2);
+  var off = await http(SITE2, "/api/orders", { jar: offB.jar, method: "POST", body: { customer: CUSTOMER, items: [ITEM] } });
   var offHealth = await http(SITE2, "/api/health");
   var offCb = await http(SITE2, SITE2 + "/api/payment/callback?Authority=" + authorityOf(o1.json.payUrl) + "&Status=OK");
-  var offAgain = await http(SITE2, "/api/orders/" + off.json.orderCode + "/pay", { jar: offJar, method: "POST", body: {} });
+  var offAgain = await http(SITE2, "/api/orders/" + off.json.orderCode + "/pay", { jar: offB.jar, method: "POST", body: {} });
   var stillPaid = await http(SITE2, "/api/orders/" + o1.json.orderCode);
   check(
-    "درگاه غیرفعال: سفارش بدون پرداخت آنلاین ثبت می‌شود، هیچ برگشتی پرداخت‌شده نمی‌کند",
+    "درگاه غیرفعال: سفارشِ کاربرِ واردشده بدون پرداخت آنلاین ثبت می‌شود، هیچ برگشتی پرداخت‌شده نمی‌کند",
     offHealth.json.gateway === false && off.status === 200 && off.json.payUrl === null && offCb.location === "/?pay=failed" && offAgain.status === 503,
     { off: off.json, cb: offCb.location, again: offAgain.status }
   );
+  check("درگاه غیرفعال: سفارش مهمان همچنان رد می‌شود", offDenied.status === 401 && !!offDenied.json && offDenied.json.error === "login-required", offDenied.json);
   check("همه‌ی سفارش‌های این اجرا در یک دیتابیس موقت ماندند (سرور دوم همان داده را می‌بیند)", stillPaid.json.status === "paid", stillPaid.json.status);
 
   /* ---------- 18: محافظ production ---------- */

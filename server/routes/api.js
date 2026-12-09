@@ -87,6 +87,12 @@ router.get("/health", function (req, res) {
 
 /* ---------- ثبت سفارش ---------- */
 router.post("/orders", function (req, res) {
+  /* ثبت سفارش فقط با حساب کاربری: مهمان اول باید وارد شود یا ثبت‌نام کند.
+     شرط این‌جاست (نه فقط در مرورگر)، پس دور زدنش از سمت سایت ممکن نیست. */
+  var account = users.currentUser(req);
+  if (!account) {
+    return res.status(401).json({ error: "login-required", message: "برای ثبت سفارش، اول وارد حساب کاربری شوید یا ثبت‌نام کنید" });
+  }
   var parsed = orderSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({
@@ -117,8 +123,7 @@ router.post("/orders", function (req, res) {
   }
 
   var code = orders.makeOrderCode();
-  /* اگر مشتری وارد حسابش باشد، سفارش به حساب وصل می‌شود (سفارش‌های من) */
-  var account = users.currentUser(req);
+  /* سفارش به حسابِ همین کاربر وصل می‌شود (سفارش‌های من) */
 
   /* تراکنش اتمیک: سفارش + آیتم‌ها با هم. gateway بعداً و فقط وقتی پر می‌شود
      که پرداخت آنلاین واقعاً شروع شود (payments.begin) */
@@ -126,7 +131,7 @@ router.post("/orders", function (req, res) {
   db.tx(function () {
     var r = db
       .prepare("INSERT INTO orders (code, customer_name, phone, address, email, total, status, user_id) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)")
-      .run(code, body.customer.name, norm.normalizePhone(body.customer.phone), body.customer.address, body.customer.email.trim() || "بدون ایمیل", total, account ? account.id : null);
+      .run(code, body.customer.name, norm.normalizePhone(body.customer.phone), body.customer.address, body.customer.email.trim() || "بدون ایمیل", total, account.id);
     var orderId = Number(r.lastInsertRowid);
     var ins = db.prepare(
       "INSERT INTO order_items (order_id, product_id, variant_key, qty, unit_price, name_snapshot) VALUES (?, ?, ?, ?, ?, ?)"
@@ -141,11 +146,9 @@ router.post("/orders", function (req, res) {
   payments.remember(req, order.id);
 
   /* خانه‌های خالیِ مشخصاتِ حساب با داده‌ی همین سفارش پر می‌شود (فقط خالی‌ها) */
-  if (account) {
-    db.prepare(
-      "UPDATE users SET email = CASE WHEN email = '' THEN ? ELSE email END, address = CASE WHEN address = '' THEN ? ELSE address END WHERE id = ?"
-    ).run(body.customer.email.trim(), body.customer.address, account.id);
-  }
+  db.prepare(
+    "UPDATE users SET email = CASE WHEN email = '' THEN ? ELSE email END, address = CASE WHEN address = '' THEN ? ELSE address END WHERE id = ?"
+  ).run(body.customer.email.trim(), body.customer.address, account.id);
 
   /* درگاه غیرفعال (حالت تست): سفارش در انتظار پرداخت می‌ماند */
   if (!zarinpal.enabled()) {
