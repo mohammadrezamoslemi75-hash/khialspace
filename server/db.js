@@ -50,6 +50,10 @@ db.exec(
     "status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','paid','shipped','cancelled'))," +
     "payment_ref TEXT, gateway TEXT," +
     "authority TEXT," +
+    /* آدرس ارسال، ساخت‌یافته: استان/شهر برای مرتب‌کردن و ارسال، کد پستی برای پست */
+    "province TEXT NOT NULL DEFAULT ''," +
+    "city TEXT NOT NULL DEFAULT ''," +
+    "postal_code TEXT NOT NULL DEFAULT ''," +
     "created_at TEXT DEFAULT (datetime('now','localtime'))" +
     ");" +
     "CREATE TABLE IF NOT EXISTS order_items (" +
@@ -72,6 +76,10 @@ db.exec(
     "phone TEXT UNIQUE NOT NULL," +
     "email TEXT NOT NULL DEFAULT ''," +
     "address TEXT NOT NULL DEFAULT ''," +
+    /* آدرسِ حساب (اختیاری): از همین‌جا فرم تسویه پیش‌پر می‌شود */
+    "province TEXT NOT NULL DEFAULT ''," +
+    "city TEXT NOT NULL DEFAULT ''," +
+    "postal_code TEXT NOT NULL DEFAULT ''," +
     "created_at TEXT DEFAULT (datetime('now','localtime'))" +
     ");" +
     /* هر تلاشِ پرداخت یک ردیف: authority از درگاه، مبلغ، وضعیت و رسید.
@@ -96,6 +104,16 @@ db.exec(
 var orderCols = db.prepare("PRAGMA table_info(orders)").all().map(function (c) { return c.name; });
 if (orderCols.indexOf("user_id") === -1) db.exec("ALTER TABLE orders ADD COLUMN user_id INTEGER;");
 if (orderCols.indexOf("paid_at") === -1) db.exec("ALTER TABLE orders ADD COLUMN paid_at TEXT;");
+/* آدرس ساخت‌یافته روی سفارش و حساب. سفارش‌های قدیمی (پیش از این ستون‌ها) در
+   پنل با «—» نشان داده می‌شوند؛ آدرسِ آزادِشان سرِ جایش هست. */
+var ADDR_COLS = ["province", "city", "postal_code"];
+ADDR_COLS.forEach(function (c) {
+  if (orderCols.indexOf(c) === -1) db.exec("ALTER TABLE orders ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''");
+});
+var userCols = db.prepare("PRAGMA table_info(users)").all().map(function (c) { return c.name; });
+ADDR_COLS.forEach(function (c) {
+  if (userCols.indexOf(c) === -1) db.exec("ALTER TABLE users ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''");
+});
 
 /* ایندکس‌ها برای جستجو/فیلتر پنل و «سفارش‌های من» */
 db.exec(

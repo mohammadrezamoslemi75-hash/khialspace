@@ -26,6 +26,9 @@ function publicUser(row) {
     phone: row.phone,
     email: row.email,
     address: row.address,
+    province: row.province || "",
+    city: row.city || "",
+    postalCode: row.postal_code || "",
     createdAt: row.created_at,
   };
 }

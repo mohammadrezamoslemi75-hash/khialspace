@@ -49,7 +49,7 @@
     <!-- سفارش‌ها -->
     <section id="ordersPane" class="pane">
       <div class="bar">
-        <input type="search" id="q" placeholder="جستجو: کد، نام، تلفن…">
+        <input type="search" id="q" placeholder="جستجو: کد، نام، تلفن، شهر…">
         <select id="status">
           <option value="all">همه</option>
           <option value="pending">در انتظار پرداخت</option>
@@ -65,8 +65,8 @@
         <table id="ordersTable">
           <thead>
             <tr>
-              <th>کد</th><th>تاریخ</th><th>مشتری</th><th>تلفن</th><th>آدرس</th>
-              <th>اقلام</th><th>مبلغ</th><th>وضعیت</th><th>تغییر وضعیت</th>
+              <th>کد</th><th>تاریخ</th><th>مشتری</th><th>تلفن</th><th>آدرس ارسال</th>
+              <th>مبلغ</th><th>وضعیت</th><th>عملیات</th>
             </tr>
           </thead>
           <tbody id="ordersBody"></tbody>
@@ -77,23 +77,31 @@
 
     <!-- محصولات -->
     <section id="productsPane" class="pane" hidden>
+      <div class="bar">
+        <button type="button" class="primary" id="newProductBtn">+ محصول جدید</button>
+        <span class="bar-note">قیمت و موجودی را همین‌جا سریع عوض کنید؛ بقیه‌ی موارد در «ویرایش».</span>
+      </div>
+      <p class="pay-msg" id="productsMsg" role="status" hidden></p>
       <div class="table-wrap">
         <table id="productsTable">
           <thead>
-            <tr><th>محصول</th><th>قیمت (تومان)</th><th>موجودی</th><th>فعال</th><th></th></tr>
+            <tr><th>عکس</th><th>محصول</th><th>قیمت (تومان)</th><th>موجودی</th><th>رنگ‌بندی</th><th>فعال</th><th></th></tr>
           </thead>
           <tbody id="productsBody"></tbody>
         </table>
       </div>
-      <p class="hint">قیمت/موجودی که اینجا ذخیره کنید، همان لحظه در سایت دیده می‌شود.</p>
+      <p class="hint">موجودی صفر یعنی «ناموجود» در سایت: دکمه‌ی افزودن به سبد برداشته می‌شود و سفارشِ آن ثبت نمی‌شود. موجودی خودبه‌خود کم نمی‌شود؛ بعد از فروش خودتان کم کنید.</p>
     </section>
 
     <!-- مشتریان (از «ورود / ثبت‌نام» سایت) -->
     <section id="customersPane" class="pane" hidden>
+      <div class="bar">
+        <input type="search" id="cq" placeholder="جستجو: نام کاربری، نام، تلفن…">
+      </div>
       <div class="table-wrap">
         <table id="customersTable">
           <thead>
-            <tr><th>نام کاربری</th><th>نام</th><th>تلفن</th><th>ایمیل</th><th>تاریخ ثبت‌نام</th><th>سفارش‌ها</th></tr>
+            <tr><th>نام</th><th>نام کاربری</th><th>تلفن</th><th>شهر</th><th>سفارش‌ها</th><th>تاریخ ثبت‌نام</th><th></th></tr>
           </thead>
           <tbody id="customersBody"></tbody>
         </table>
@@ -103,6 +111,15 @@
     </section>
   </div>
 
+  <!-- پنجره‌ی روی صفحه: جزئیات سفارش / جزئیات مشتری / ویرایشگر محصول -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-x" id="modalX" aria-label="بستن">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
   <script src="admin.js"></script>
+  <script src="admin-products.js"></script>
 </body>
 </html>

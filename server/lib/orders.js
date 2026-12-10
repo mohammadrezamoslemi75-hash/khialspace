@@ -29,6 +29,12 @@ function priceItems(items) {
       e.status = 400;
       throw e;
     }
+    /* موجودی صفر یعنی ناموجود: حتی سبدِ کهنه‌ای که هنوز این محصول را دارد هم رد می‌شود */
+    if (p.stock <= 0) {
+      var eo = new Error(p.name + " ناموجود است");
+      eo.status = 400;
+      throw eo;
+    }
     var variantKey = it.variantKey || "";
     var name = p.name;
     if (variantKey) {

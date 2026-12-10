@@ -16,8 +16,8 @@ window.KHIAL_PRODUCTS = [
     type: "جاقلمی",
     tagline: "استوانه‌ی فلزی با نقش خوشنویسی و پایه‌ی چوبی؛ در سه رنگ.",
     price: 1550000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-pencyl-gold.jpg?v=43",
-    grid: "assets/img/prod-pencyl-gold-angle.jpg?v=43",
+    image: "assets/img/prod-pencyl-gold.jpg?v=44",
+    grid: "assets/img/prod-pencyl-gold-angle.jpg?v=44",
     specs: [
       ["متن اثر", "«فقیر و خسته به درگاهت آمدم، رحمی»"],
       ["ابعاد", "قطر ۷٫۵ × ارتفاع ۱۲ سانتی‌متر"],
@@ -36,9 +36,9 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-pencyl-gold.jpg?v=43" },
-      { key: "silver", fa: "نقره‌ای", en: "Silver", swatch: "#b9bec4", image: "assets/img/prod-pencyl-silver.jpg?v=43" },
-      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-pencyl-olive.jpg?v=43" },
+      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-pencyl-gold.jpg?v=44" },
+      { key: "silver", fa: "نقره‌ای", en: "Silver", swatch: "#b9bec4", image: "assets/img/prod-pencyl-silver.jpg?v=44" },
+      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-pencyl-olive.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -49,7 +49,7 @@ window.KHIAL_PRODUCTS = [
     type: "جاشمعی",
     tagline: "جاشمعی استوانه‌ای کوچک با سیاه‌مشق نستعلیق.",
     price: 1250000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-candles-shadow.jpg?v=43",
+    image: "assets/img/prod-candles-shadow.jpg?v=44",
     specs: [
       ["متن اثر", "سیاه‌مشق نستعلیق"],
       ["ابعاد", "قطر ۷٫۵ × ارتفاع ۵٫۵ سانتی‌متر"],
@@ -76,7 +76,7 @@ window.KHIAL_PRODUCTS = [
     type: "جاشمعی",
     tagline: "جاشمعی استوانه‌ای؛ غزل حافظ بر بدنه بریده شده.",
     price: 1500000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-candlel-gold.jpg?v=43",
+    image: "assets/img/prod-candlel-gold.jpg?v=44",
     specs: [
       ["متن اثر", "«به بوی زلف و رخت می‌روند می‌آیند» (حافظ)"],
       ["ابعاد", "قطر ۹ × ارتفاع ۷٫۵ سانتی‌متر"],
@@ -95,8 +95,8 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-candlel-gold.jpg?v=43" },
-      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-candlel-olive.jpg?v=43" },
+      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-candlel-gold.jpg?v=44" },
+      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-candlel-olive.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -107,7 +107,7 @@ window.KHIAL_PRODUCTS = [
     type: "جاقلمی",
     tagline: "جاقلمی باریک و کشیده با سیاه‌مشق نستعلیق.",
     price: 1650000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-pen4-gold.jpg?v=43",
+    image: "assets/img/prod-pen4-gold.jpg?v=44",
     specs: [
       ["متن اثر", "سیاه‌مشق نستعلیق"],
       ["ابعاد", "قطر ۴ × ارتفاع ۲۵ سانتی‌متر"],
@@ -126,9 +126,9 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-pen4-gold.jpg?v=43" },
-      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-pen4-olive.jpg?v=43" },
-      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-pen4-shadow.jpg?v=43" },
+      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-pen4-gold.jpg?v=44" },
+      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-pen4-olive.jpg?v=44" },
+      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-pen4-shadow.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -139,8 +139,8 @@ window.KHIAL_PRODUCTS = [
     type: "جاقلمی",
     tagline: "بدنه‌ی مشبک با طرح قلم‌نی؛ سیاه‌مشق نستعلیق.",
     price: 1650000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-penreed-olive.jpg?v=43",
-    grid: "assets/img/prod-penreed-olive-angle.jpg?v=43",
+    image: "assets/img/prod-penreed-olive.jpg?v=44",
+    grid: "assets/img/prod-penreed-olive-angle.jpg?v=44",
     specs: [
       ["متن اثر", "سیاه‌مشق نستعلیق"],
       ["ابعاد", "قطر ۷٫۵ × ارتفاع ۱۸ سانتی‌متر"],
@@ -159,8 +159,8 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-penreed-olive.jpg?v=43" },
-      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-penreed-shadow.jpg?v=43" },
+      { key: "olive", fa: "زیتونی مات", en: "Matte Olive", swatch: "#73764b", image: "assets/img/prod-penreed-olive.jpg?v=44" },
+      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-penreed-shadow.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -171,8 +171,8 @@ window.KHIAL_PRODUCTS = [
     type: "جاشمعی",
     tagline: "فرم هرمی با نقش خط؛ در دو رنگ.",
     price: 1350000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-pyr-gold.jpg?v=43",
-    grid: "assets/img/prod-pyr-gold-angle.jpg?v=43",
+    image: "assets/img/prod-pyr-gold.jpg?v=44",
+    grid: "assets/img/prod-pyr-gold-angle.jpg?v=44",
     specs: [
       ["متن اثر", "«عطر بوی تو گرفته عالمی را»"],
       ["ابعاد", "۸ × ۸ × ۸ سانتی‌متر"],
@@ -191,8 +191,8 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "gold", fa: "طلایی براق", en: "Polished Gold", swatch: "#c9a24a", image: "assets/img/prod-pyr-gold.jpg?v=43" },
-      { key: "olive", fa: "زیتونی", en: "Olive", swatch: "#73764b", image: "assets/img/prod-pyr-olive.jpg?v=43" },
+      { key: "gold", fa: "طلایی براق", en: "Polished Gold", swatch: "#c9a24a", image: "assets/img/prod-pyr-gold.jpg?v=44" },
+      { key: "olive", fa: "زیتونی", en: "Olive", swatch: "#73764b", image: "assets/img/prod-pyr-olive.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -203,8 +203,8 @@ window.KHIAL_PRODUCTS = [
     type: "جاقلمی",
     tagline: "مکعبی با دو غزل حافظ؛ بلندترین اثر کالکشن.",
     price: 1750000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-pencube-gold.jpg?v=43",
-    grid: "assets/img/prod-pencube-angle.jpg?v=43",
+    image: "assets/img/prod-pencube-gold.jpg?v=44",
+    grid: "assets/img/prod-pencube-angle.jpg?v=44",
     specs: [
       ["متن اثر", "«به بوی زلف و رخت می‌روند و می‌آیند، صبا به غالیه‌سایی و گل به جلوه‌گری» (حافظ)"],
       ["ابعاد", "طول ۷ × عرض ۷ × ارتفاع ۱۴ سانتی‌متر"],
@@ -223,8 +223,8 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-pencube-gold.jpg?v=43" },
-      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-pencube-shadow.jpg?v=43" },
+      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-pencube-gold.jpg?v=44" },
+      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-pencube-shadow.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -235,8 +235,8 @@ window.KHIAL_PRODUCTS = [
     type: "جاشمعی",
     tagline: "مکعب کوچک با غزل حافظ؛ هم‌خانواده‌ی جاقلمی مکعبی.",
     price: 1350000, /* قیمت نمونه — قابل ویرایش */
-    image: "assets/img/prod-candlecube-gold.jpg?v=43",
-    grid: "assets/img/prod-candlecube-shadow-angle.jpg?v=43",
+    image: "assets/img/prod-candlecube-gold.jpg?v=44",
+    grid: "assets/img/prod-candlecube-shadow-angle.jpg?v=44",
     specs: [
       ["متن اثر", "«به بوی زلف و رخت می‌روند و می‌آیند» (حافظ)"],
       ["ابعاد", "طول ۷ × عرض ۷ × ارتفاع ۷٫۵ سانتی‌متر"],
@@ -255,8 +255,8 @@ window.KHIAL_PRODUCTS = [
       ],
     },
     variants: [
-      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-candlecube-gold.jpg?v=43" },
-      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-candlecube-shadow.jpg?v=43" },
+      { key: "gold", fa: "طلایی", en: "Gold", swatch: "#b98f4e", image: "assets/img/prod-candlecube-gold.jpg?v=44" },
+      { key: "shadow", fa: "شادو", en: "Shadow", swatch: "#4a4e55", image: "assets/img/prod-candlecube-shadow.jpg?v=44" },
     ],
     wall: true,
     soft: true,
@@ -279,6 +279,9 @@ window.KHIAL_TEXT = {
     email: "shoma@example.com",
     address: "تهران، خیابان نمونه، پلاک ۱۲",
     addressEn: "Tehran, Sample Street, No. 12",
+    province: "تهران",
+    city: "تهران",
+    postalCode: "۱۱۱۱۱۱۱۱۱۱",
     card: "6037 9912 3456 7890",
     expiry: "08 / 29",
     cvc: "123",

@@ -1,5 +1,5 @@
 #!/bin/bash
-# بک‌آپ فروشگاه فضای خیال: دیتابیس + پوشه‌ی آپلود (اگر روزی اضافه شد)
+# بک‌آپ فروشگاه فضای خیال: دیتابیس + عکس‌هایی که از پنل آبار شده‌اند (data/uploads)
 # اجرا: npm run backup
 set -e
 cd "$(dirname "$0")/.."
@@ -22,7 +22,7 @@ if [ "$(sqlite3 "$OUT" 'PRAGMA integrity_check;')" != "ok" ]; then
   echo "بک‌آپ سالم نیست!" >&2
   exit 1
 fi
-[ -d uploads ] && tar -czf "backups/khial-$STAMP-uploads.tar.gz" uploads
+[ -d data/uploads ] && tar -czf "backups/khial-$STAMP-uploads.tar.gz" data/uploads
 
 # فقط ۲۰ بک‌آپ آخر نگه داشته می‌شود (همراه با فایل‌های جانبی و بسته‌ی آپلود همان زمان)
 ls -1t backups/khial-*.db 2>/dev/null | tail -n +21 | while read -r old; do

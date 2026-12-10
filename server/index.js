@@ -18,6 +18,7 @@ var api = require("./routes/api");
 var admin = require("./routes/admin");
 var auth = require("./routes/auth");
 var zarinpal = require("./lib/zarinpal");
+var uploads = require("./lib/uploads");
 
 var PORT = Number(process.env.PORT || 8043);
 var HOST = process.env.HOST || "127.0.0.1"; /* روی هاست: HOST=0.0.0.0 */
@@ -57,6 +58,10 @@ app.use(function (req, res, next) {
   next();
 });
 
+/* عکس‌هایی که از پنل آبار شده‌اند: نام فایل تصادفی و برای همیشه ثابت است، پس
+   کشِ بلندمدت درست است. (پیش از no-store عمومی نصب می‌شود تا سرآمد کشِ خودش بماند) */
+app.use("/uploads", express.static(uploads.DIR, { maxAge: "30d", immutable: true, index: false }));
+
 /* no-store برای همه‌ی پاسخ‌های سایت/ادمین — کش مرورگر بایت کهنه ندهد */
 app.use(function (req, res, next) {
   if (req.path.indexOf("/api/") !== 0) {
@@ -65,6 +70,13 @@ app.use(function (req, res, next) {
   next();
 });
 
+/* آبارِ عکس در پنل بدنه‌ی بزرگ‌تر دارد (عکس به‌صورت base64). محدودیت نرخ و سقفِ
+   بزرگ‌تر فقط برای همین مسیر و پیش از سقفِ عمومی نصب می‌شوند */
+app.use(
+  "/api/admin/upload",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 80, standardHeaders: true, legacyHeaders: false, message: { error: "rate-limited", message: "آبارهای زیاد — چند دقیقه صبر کنید." } })
+);
+app.use("/api/admin/upload", express.json({ limit: "12mb" }));
 app.use(express.json({ limit: "64kb" }));
 
 /* سشن: پنل ادمین + حساب مشتری */

@@ -49,7 +49,8 @@ function http(base, url, opts) {
 }
 
 var ITEM = { productId: "candles", variantKey: "", qty: 1 };
-var CUSTOMER = { name: "خریدار آزمایشی", phone: "09120000001", address: "تهران، خیابان آزمایشی ۱", email: "" };
+/* آدرس ارسال ساخت‌یافته: استان/شهر اجباری، کد پستی اختیاری (۱۰ رقم) */
+var CUSTOMER = { name: "خریدار آزمایشی", phone: "09120000001", address: "تهران، خیابان آزمایشی ۱، پلاک ۴", email: "", province: "تهران", city: "تهران", postalCode: "" };
 function newOrder(jar, extra) {
   return http(SITE, "/api/orders", {
     method: "POST",
@@ -93,7 +94,7 @@ var servers = [];
 function startServer(port, env) {
   var proc = spawn(process.execPath, [path.join(ROOT, "server", "index.js")], {
     env: Object.assign(
-      { PATH: process.env.PATH, HOME: process.env.HOME, DB_PATH: DB, PORT: String(port), HOST: "127.0.0.1", ADMIN_USER: ADMIN_USER, ADMIN_PASS_HASH: bcrypt.hashSync(ADMIN_PASS, 10), SESSION_SECRET: "test-secret" },
+      { PATH: process.env.PATH, HOME: process.env.HOME, DB_PATH: DB, PORT: String(port), HOST: "127.0.0.1", UPLOAD_DIR: path.join(tmpDir, "uploads"), ADMIN_USER: ADMIN_USER, ADMIN_PASS_HASH: bcrypt.hashSync(ADMIN_PASS, 10), SESSION_SECRET: "test-secret" },
       env
     ),
     stdio: ["ignore", "pipe", "pipe"],
@@ -139,6 +140,21 @@ async function waitUp(base) {
   var a1 = await adminOrder(o1.json.orderCode);
   check("سفارش در انتظار پرداخت با یک تلاشِ «شروع‌شده»", a1 && a1.status === "pending" && a1.payments.length === 1 && a1.payments[0].status === "started" && a1.payments[0].amount === a1.total, a1 && a1.payments);
   check("سفارش به حسابِ صاحبش وصل می‌شود", !!a1 && a1.username === b1.username, a1 && a1.username);
+  check("آدرس ارسال ساخت‌یافته روی سفارش ذخیره می‌شود (استان/شهر/آدرس)", !!a1 && a1.province === "تهران" && a1.city === "تهران" && a1.postalCode === "" && a1.address === CUSTOMER.address, a1 && { p: a1.province, c: a1.city, pc: a1.postalCode, a: a1.address });
+  var me1 = await http(SITE, "/api/auth/me", { jar: b1.jar });
+  check("خانه‌های خالیِ حساب با آدرس همین سفارش پر می‌شود", !!me1.json.user && me1.json.user.province === "تهران" && me1.json.user.city === "تهران" && me1.json.user.address === CUSTOMER.address, me1.json.user);
+  var noProv = await http(SITE, "/api/orders", { jar: b1.jar, method: "POST", body: { customer: Object.assign({}, CUSTOMER, { province: "" }), items: [ITEM] } });
+  var badProv = await http(SITE, "/api/orders", { jar: b1.jar, method: "POST", body: { customer: Object.assign({}, CUSTOMER, { province: "استان ساختگی" }), items: [ITEM] } });
+  var shortCity = await http(SITE, "/api/orders", { jar: b1.jar, method: "POST", body: { customer: Object.assign({}, CUSTOMER, { city: "ت" }), items: [ITEM] } });
+  var badPostal = await http(SITE, "/api/orders", { jar: b1.jar, method: "POST", body: { customer: Object.assign({}, CUSTOMER, { postalCode: "۱۲۳۴" }), items: [ITEM] } });
+  check(
+    "ثبت سفارش بدون استان / استان نامعتبر / شهر یک‌حرفی / کد پستی ناقص رد می‌شود",
+    noProv.status === 400 && badProv.status === 400 && shortCity.status === 400 && badPostal.status === 400 && noProv.json.message === "استان را از فهرست انتخاب کنید" && badPostal.json.message === "کد پستی باید ۱۰ رقم باشد",
+    [noProv.json, badProv.json, shortCity.json, badPostal.json]
+  );
+  var faPostal = await http(SITE, "/api/orders", { jar: b1.jar, method: "POST", body: { customer: Object.assign({}, CUSTOMER, { postalCode: "۱۲۳۴۵ ۶۷۸۹۰" }), items: [ITEM] } });
+  var pcRow = faPostal.status === 200 ? await adminOrder(faPostal.json.orderCode) : null;
+  check("کد پستی با ارقام فارسی و فاصله به ۱۰ رقمِ لاتین ذخیره می‌شود", faPostal.status === 200 && !!pcRow && pcRow.postalCode === "1234567890", pcRow && pcRow.postalCode);
 
   /* ---------- 3: پرداخت موفق ---------- */
   var done1 = await throughGateway(payUrl1, "pay");

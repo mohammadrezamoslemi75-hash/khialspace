@@ -11,6 +11,7 @@ var bcrypt = require("bcryptjs");
 var { z } = require("zod");
 var db = require("../db");
 var norm = require("../lib/normalize");
+var address = require("../lib/address");
 var users = require("../lib/users");
 
 var router = express.Router();
@@ -49,6 +50,10 @@ var profileFields = {
     .optional()
     .default(""),
   address: z.string().trim().max(500, "آدرس بلند است").optional().default(""),
+  /* آدرس ساخت‌یافته (اختیاری): استان/شهر/کد پستی — همان قاعده‌ی ثبت سفارش */
+  province: address.optional.province,
+  city: address.optional.city,
+  postalCode: address.optional.postalCode,
 };
 var profileSchema = z.object(profileFields);
 var registerSchema = z.object(
@@ -135,8 +140,8 @@ router.post("/register", function (req, res, next) {
       var id;
       try {
         var r = db
-          .prepare("INSERT INTO users (username, pass_hash, token, name, phone, email, address) VALUES (?, ?, ?, ?, ?, ?, ?)")
-          .run(username, hash, users.newToken(), d.name, phone, d.email, d.address);
+          .prepare("INSERT INTO users (username, pass_hash, token, name, phone, email, address, province, city, postal_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+          .run(username, hash, users.newToken(), d.name, phone, d.email, d.address, d.province, d.city, d.postalCode);
         id = Number(r.lastInsertRowid);
       } catch (e) {
         /* دو درخواست هم‌زمان با یک نام/شماره: دومی این‌جا رد می‌شود */
@@ -193,7 +198,8 @@ router.patch("/me", requireUser, function (req, res) {
   var phone = norm.canonicalPhone(d.phone);
   var other = db.prepare("SELECT 1 AS x FROM users WHERE phone = ? AND id != ?").get(phone, u.id);
   if (other) return res.status(409).json({ error: "phone-taken", message: "این شماره تماس با یک حساب دیگر ثبت شده است" });
-  db.prepare("UPDATE users SET name = ?, phone = ?, email = ?, address = ? WHERE id = ?").run(d.name, phone, d.email, d.address, u.id);
+  db.prepare("UPDATE users SET name = ?, phone = ?, email = ?, address = ?, province = ?, city = ?, postal_code = ? WHERE id = ?")
+    .run(d.name, phone, d.email, d.address, d.province, d.city, d.postalCode, u.id);
   res.set("Cache-Control", "no-store");
   res.json({ user: users.publicUser(users.currentUser(req)) });
 });

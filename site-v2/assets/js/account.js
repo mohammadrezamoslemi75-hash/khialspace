@@ -50,7 +50,12 @@
     fName: ["نام و نام خانوادگی", "Full name"],
     fPhone: ["شماره تماس", "Phone number"],
     fEmail: ["ایمیل (اختیاری)", "Email (optional)"],
-    fAddress: ["آدرس (اختیاری)", "Address (optional)"],
+    fProvince: ["استان", "Province"],
+    fCity: ["شهر", "City"],
+    fPostal: ["کد پستی (اختیاری)", "Postal code (optional)"],
+    fAddress: ["آدرس دقیق منزل (خیابان، کوچه، پلاک، واحد)", "Exact address (street, alley, no., unit)"],
+    addrSub: ["آدرس ارسال", "Delivery address"],
+    choose: ["— انتخاب کنید —", "— Choose —"],
     show: ["نمایش رمز", "Show password"],
     hide: ["پنهان‌کردن رمز", "Hide password"],
     bLogin: ["ورود", "Sign in"],
@@ -83,6 +88,9 @@
     vName: ["نام کوتاه است (حداقل ۳ نویسه).", "Name is too short (3 characters minimum)."],
     vPhone: ["شماره موبایل معتبر نیست.", "Invalid mobile number."],
     vEmail: ["ایمیل نامعتبر است.", "Invalid email address."],
+    vProvince: ["استان را از فهرست انتخاب کنید.", "Choose a province from the list."],
+    vCity: ["نام شهر کوتاه است.", "City name is too short."],
+    vPostal: ["کد پستی باید ۱۰ رقم باشد.", "Postal code must be 10 digits."],
     vLong: ["متن بیش از حد بلند است.", "Too long."],
     vRequired: ["این فیلد را پر کنید.", "Please fill this in."],
     eRate: ["تلاش‌های زیاد — چند دقیقه صبر کنید و دوباره امتحان کنید.", "Too many attempts — wait a few minutes and try again."],
@@ -297,6 +305,15 @@
   var AC_TEL = 'autocomplete="tel" inputmode="tel" class="ltr"';
   var AC_MAIL = 'autocomplete="email" class="ltr"';
 
+  /* فهرست استان‌ها (provinces.js): نام‌ها حتی در حالت انگلیسی فارسی‌اند */
+  function selectField(k, textKey, value) {
+    var list = window.KH_PROVINCES || [];
+    return '<label class="ska-field" data-k="' + k + '"><span>' + esc(t(textKey)) + "</span>" +
+      '<select name="' + k + '" dir="rtl"><option value="">' + esc(t("choose")) + "</option>" +
+      list.map(function (x) { return '<option value="' + x + '"' + (value === x ? " selected" : "") + ">" + x + "</option>"; }).join("") +
+      "</select></label>";
+  }
+
   /* attr: «go» برای جابه‌جایی ورود ↔ ثبت‌نام (view)، «tab» برای تب‌های حساب من.
      نشانگرِ لغزنده (نورِ انتخاب) اول می‌آید تا پشت دکمه‌ها بماند؛ جای آن را placeMarker می‌گذارد */
   function tabs(list, current, attr) {
@@ -342,9 +359,9 @@
       field("name", "fName", "text", 'autocomplete="name" dir="auto"', "") +
       '<div class="ska-row2">' +
       field("phone", "fPhone", "tel", AC_TEL, "") +
-      field("email", "fEmail", "email", AC_MAIL, "") +
+        field("email", "fEmail", "email", AC_MAIL, "") +
       "</div>" +
-      field("address", "fAddress", "text", 'autocomplete="street-address" dir="auto"', "") +
+      /* آدرس در ثبت‌نام پرسیده نمی‌شود: در مسیر ثبت سفارش (اجباری) گرفته می‌شود و در مشخصات قابل ویرایش است */
       '<p class="ska-err" data-err></p>' +
       '<button type="submit" class="ska-btn ska-btn--primary">' + esc(t("bRegister")) + "</button>" +
       '<p class="ska-hint">' + esc(t("haveAccount")) + '<button type="button" class="ska-link" data-go="login">' + esc(t("goLogin")) + "</button></p>" +
@@ -358,6 +375,12 @@
       field("name", "fName", "text", 'autocomplete="name" dir="auto"', user.name) +
       field("phone", "fPhone", "tel", AC_TEL, user.phone) +
       field("email", "fEmail", "email", AC_MAIL, user.email) +
+      '<p class="ska-sub">' + esc(t("addrSub")) + "</p>" +
+      selectField("province", "fProvince", user.province) +
+      '<div class="ska-row2">' +
+      field("city", "fCity", "text", 'autocomplete="address-level2" dir="auto"', user.city) +
+      field("postalCode", "fPostal", "text", 'autocomplete="postal-code" inputmode="numeric" maxlength="10" class="ltr"', user.postalCode) +
+      "</div>" +
       field("address", "fAddress", "text", 'autocomplete="street-address" dir="auto"', user.address) +
       '<p class="ska-err" data-err></p>' +
       '<button type="submit" class="ska-btn ska-btn--primary">' + esc(t("bSave")) + "</button>" +
@@ -768,7 +791,7 @@
 
     if (kind === "register") {
       var username = val("username").trim(), pass = normCreds(val("pass")), pass2 = normCreds(val("pass2"));
-      var name = val("name").trim(), phone = val("phone").trim(), email = val("email").trim(), address = val("address").trim();
+      var name = val("name").trim(), phone = val("phone").trim(), email = val("email").trim();
       var probs = [];
       var nu = normUsername(username);
       if (!USERNAME_RE.test(nu) || !USERNAME_HAS_LETTER.test(nu)) probs.push(["username", "vUsername"]);
@@ -779,9 +802,8 @@
       else if (name.length > 80) probs.push(["name", "vLong"]);
       if (!normPhone(phone)) probs.push(["phone", "vPhone"]);
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) probs.push(["email", "vEmail"]);
-      if (address.length > 500) probs.push(["address", "vLong"]);
       if (probs.length) return markBad(form, probs);
-      send("/api/auth/register", { username: username, password: pass, name: name, phone: phone, email: email, address: address }, function (r) {
+      send("/api/auth/register", { username: username, password: pass, name: name, phone: phone, email: email }, function (r) {
         setUser(r.user);
         /* اگر برای تسویه آمده بود: پنجره بسته می‌شود و فرم تسویه با مشخصات تازه‌اش باز می‌شود */
         if (why === "checkout") {
@@ -798,14 +820,20 @@
 
     if (kind === "profile") {
       var nm = val("name").trim(), ph = val("phone").trim(), em = val("email").trim(), ad = val("address").trim();
+      var pv = val("province"), ct = val("city").trim(), pc = val("postalCode").trim();
       var pr = [];
       if (nm.length < 3) pr.push(["name", "vName"]);
       else if (nm.length > 80) pr.push(["name", "vLong"]);
       if (!normPhone(ph)) pr.push(["phone", "vPhone"]);
       if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) pr.push(["email", "vEmail"]);
+      /* آدرس اختیاری است؛ ولی اگر نصفه پر شده باشد، همین‌جا گفته می‌شود */
+      if (ct.length === 1) pr.push(["city", "vCity"]);
+      else if (ct.length > 60) pr.push(["city", "vLong"]);
+      if (pc && !/^\d{10}$/.test(normCreds(pc).replace(/[\s-]/g, ""))) pr.push(["postalCode", "vPostal"]);
       if (ad.length > 500) pr.push(["address", "vLong"]);
       if (pr.length) return markBad(form, pr);
-      run(form, api("/api/auth/me", { method: "PATCH", body: JSON.stringify({ name: nm, phone: ph, email: em, address: ad }) }), function (r) {
+      var address = { province: pv, city: ct, postalCode: pc, address: ad };
+      run(form, api("/api/auth/me", { method: "PATCH", body: JSON.stringify(Object.assign({ name: nm, phone: ph, email: em }, address)) }), function (r) {
         setUser(r.user);
         var idName = card.querySelector(".ska-id-copy b");
         if (idName) idName.textContent = r.user.name; /* سربرگ پنجره نام تازه را نشان دهد */

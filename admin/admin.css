@@ -11,7 +11,9 @@
 [hidden] { display: none !important; }
 body { margin: 0; font-family: "Vazirmatn", Tahoma, sans-serif; background: #f4f0e7; color: #26211b; }
 button { font-family: inherit; cursor: pointer; }
-input, select { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+.ltr { direction: ltr; text-align: left; unicode-bidi: plaintext; }
+.muted { color: #7c7361; }
 
 /* لاگین */
 .login { min-height: 100vh; display: grid; place-items: center; }
@@ -33,7 +35,7 @@ input, select { font-family: inherit; }
 .login-err { color: #b3402e; font-size: 13px; margin: 0; }
 
 /* داشبورد */
-.dash { max-width: 1500px; margin: 0 auto; padding: 18px; } /* عریض‌تر تا هر ۹ ستون جدول سفارش‌ها بدون اسکرول افقی جا شود */
+.dash { max-width: 1500px; margin: 0 auto; padding: 18px; } /* عریض‌تر تا جدول سفارش‌ها بدون اسکرول افقی جا شود */
 .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 0 16px; border-bottom: 2px solid #26211b; margin-bottom: 16px; }
 .top > b { font-size: 18px; font-weight: 900; }
 .top nav { display: flex; gap: 8px; }
@@ -42,19 +44,28 @@ input, select { font-family: inherit; }
 .stats { display: flex; gap: 14px; margin-inline-start: auto; font-size: 12px; font-weight: 700; color: #7c7361; }
 .stats b { color: #26211b; font-size: 15px; }
 .ghost { background: transparent; border: 1px solid #c9c0ab; border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 700; color: #5f584a; }
+.ghost:hover { border-color: #b98f4e; }
+.primary { background: #b98f4e; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 700; }
+.primary:hover { background: #a97f3f; }
+.primary[disabled] { opacity: .5; cursor: default; }
+.danger { background: transparent; color: #a33a2e; border: 1px solid #e0b5ad; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; }
+.danger:hover { background: #f3d8d8; }
+.linkish { background: none; border: 0; padding: 0; color: #8a6d1d; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.linkish:hover { color: #26211b; }
 
-.bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
 .bar input[type="search"] { flex: 1; min-width: 200px; border: 1px solid #ddd5c2; border-radius: 8px; padding: 9px 12px; background: #fff; }
 .bar select { border: 1px solid #ddd5c2; border-radius: 8px; padding: 9px 10px; background: #fff; }
+.bar-note { font-size: 12px; color: #7c7361; }
 
 .table-wrap { background: #fff; border: 1px solid #e5decf; border-radius: 12px; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 10px 9px; text-align: right; border-bottom: 1px solid #f0ead9; white-space: nowrap; }
+th, td { padding: 10px 9px; text-align: right; border-bottom: 1px solid #f0ead9; white-space: nowrap; vertical-align: middle; }
 th { background: #faf7f0; font-size: 11.5px; font-weight: 900; color: #7c7361; }
 tr:last-child td { border-bottom: 0; }
-/* کلاس روی خودِ سلول است (td.addr / td.items) — آدرس و اقلام در سلول می‌شکنند */
-td.addr { white-space: normal; max-width: 220px; }
-td.items { white-space: normal; max-width: 220px; color: #7c7361; }
+/* کلاس روی خودِ سلول است (td.addr) — آدرس در سلول می‌شکند */
+td.addr { white-space: normal; max-width: 240px; line-height: 1.7; }
+td.addr b { font-weight: 800; }
 
 .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
 .pill--pending { background: #f6e7c8; color: #8a6d1d; }
@@ -62,22 +73,127 @@ td.items { white-space: normal; max-width: 220px; color: #7c7361; }
 .pill--shipped { background: #d8e4f3; color: #2f5285; }
 .pill--cancelled { background: #f3d8d8; color: #a33a2e; }
 
-.status-btns button { background: #faf7f0; border: 1px solid #ddd5c2; border-radius: 6px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; margin-inline-start: 4px; }
-.status-btns button:hover { border-color: #b98f4e; }
+.status-btns button, .od-foot button { background: #faf7f0; border: 1px solid #ddd5c2; border-radius: 6px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; margin: 2px 0 2px 4px; white-space: nowrap; }
+.status-btns button:hover, .od-foot button:hover { border-color: #b98f4e; }
+.status-btns button.detail, .rowbtns button.edit { background: #fff; color: #26211b; border-color: #c9c0ab; }
+.status-btns button.detail:hover, .rowbtns button.edit:hover { background: #26211b; color: #f4f0e7; border-color: #26211b; }
 .status-btns button[disabled], .bar button[disabled] { opacity: .5; cursor: default; }
+/* نام مشتری در جدول سفارش‌ها: کلیک = جزئیات همان مشتری */
+button.rowlink { background: none; border: 0; padding: 0; font-size: 13px; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c9c0ab; }
+button.rowlink:hover { color: #8a6d1d; }
 
 /* وضعیتِ پرداختِ هر سفارش (زیر همان وضعیت) و پیام‌های پرداخت */
 .pay-line { margin-top: 5px; font-size: 11px; color: #7c7361; white-space: normal; }
 .pay-warn { margin-top: 4px; font-size: 11.5px; font-weight: 800; color: #a33a2e; white-space: normal; }
-.pay-sandbox { margin-top: 4px; font-size: 11px; font-weight: 700; color: #2f5285; }
+.pay-sandbox { font-size: 11px; font-weight: 700; color: #2f5285; }
 .pay-msg { margin: 0 0 12px; padding: 9px 12px; border-radius: 8px; background: #f3eedf; font-size: 13px; font-weight: 700; }
 .pay-msg.bad { background: #f3d8d8; color: #a33a2e; }
-.pay-msg[hidden] { display: none !important; }
 .empty { padding: 26px; text-align: center; color: #7c7361; }
-.hint { font-size: 12px; color: #7c7361; margin-top: 10px; }
+.hint { font-size: 12px; color: #7c7361; margin-top: 10px; line-height: 1.9; }
 
-/* ویرایش درجا محصولات */
+/* فهرست محصولات: عکس کوچک، ویرایش درجای قیمت/موجودی/فعال */
+.thumb { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; background: #faf7f0; display: block; }
+.products-row td > b { font-weight: 800; }
+.products-row .sub { color: #7c7361; font-size: 11.5px; }
 .products-row input[type="number"] { width: 120px; border: 1px solid #ddd5c2; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
-.products-row input[type="checkbox"] { width: 18px; height: 18px; }
-.products-row button { background: #b98f4e; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
-.products-row button[disabled] { opacity: .4; cursor: default; }
+.products-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #b98f4e; }
+.rowbtns { display: flex; gap: 6px; }
+.products-row button.save { background: #b98f4e; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+.products-row button.save[disabled] { opacity: .4; cursor: default; }
+.rowbtns button.edit { font-size: 12px; padding: 6px 12px; margin: 0; }
+.dots { display: inline-flex; gap: 3px; margin-inline-end: 6px; vertical-align: middle; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.stock { margin-inline-start: 6px; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.stock--out { background: #f3d8d8; color: #a33a2e; }
+.stock--low { background: #f6e7c8; color: #8a6d1d; }
+
+/* ---------- پنجره‌ی روی صفحه (جزئیات سفارش/مشتری، ویرایشگر محصول) ---------- */
+body.modal-open { overflow: hidden; }
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(38, 33, 27, .5); display: flex; padding: 28px 16px; overflow-y: auto; }
+.modal-card { position: relative; background: #fff; border-radius: 14px; width: min(100%, 640px); padding: 24px; margin: auto; box-shadow: 0 30px 80px -30px rgba(40, 20, 10, .6); }
+.modal-card--wide { width: min(100%, 1000px); }
+.modal-x { position: absolute; top: 12px; inset-inline-end: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #faf7f0; color: #5f584a; font-size: 22px; line-height: 1; cursor: pointer; }
+.modal-x:hover { background: #f0ead9; color: #26211b; }
+.modal-eyebrow { margin: 0 0 2px; font-size: 11px; font-weight: 800; color: #7c7361; }
+.modal h2 { margin: 0; padding-inline-end: 44px; font-size: 20px; font-weight: 900; }
+
+/* جزئیات سفارش / مشتری */
+.od-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding-bottom: 14px; border-bottom: 2px solid #26211b; }
+.od-head p { margin: 6px 0 0; font-size: 13px; color: #7c7361; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.od-head .pay-line, .od-head .pay-warn, .od-head .pay-sandbox { margin-top: 0; }
+.od-total { text-align: left; flex: none; }
+.od-total small { display: block; font-size: 11px; color: #7c7361; }
+.od-total b { font-size: 17px; }
+.od-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.od section { margin-top: 18px; }
+.od h3, .ped h3 { margin: 0 0 8px; font-size: 13px; font-weight: 900; }
+.od dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; }
+.od dt { color: #7c7361; font-weight: 700; }
+.od dd { margin: 0; }
+.od a { color: inherit; text-decoration: none; border-bottom: 1px solid #c9c0ab; unicode-bidi: isolate; }
+.od a:hover { color: #8a6d1d; border-color: #8a6d1d; }
+.od-addr { margin: 0; padding: 12px 14px; border-radius: 10px; background: #faf7f0; font-size: 14px; line-height: 1.9; white-space: normal; }
+.od-addr b { font-weight: 800; }
+.od-table { font-size: 13px; }
+.pay-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.pay-list li { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; padding: 7px 10px; border-radius: 8px; background: #faf7f0; }
+.od-order { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: right; background: #faf7f0; border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; color: inherit; }
+.od-order:hover { border-color: #b98f4e; }
+.od-order small { display: block; color: #7c7361; font-size: 11.5px; margin-top: 2px; }
+.od-order-side { display: grid; gap: 6px; justify-items: start; flex: none; }
+.od-foot { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid #f0ead9; }
+.od-foot .lbl { font-size: 12px; font-weight: 700; color: #7c7361; margin-inline-end: 6px; }
+
+/* ویرایشگر محصول */
+.ped-err { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; background: #f3eedf; font-size: 13px; font-weight: 700; }
+.ped-err.bad { background: #f3d8d8; color: #a33a2e; }
+.ped-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+.ped-sec { padding: 14px; border: 1px solid #e5decf; border-radius: 12px; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fld { display: grid; gap: 5px; font-size: 12px; font-weight: 700; color: #7c7361; min-width: 0; }
+.fld--full { grid-column: 1 / -1; }
+.fld input, .fld textarea, .row2 input { font-family: inherit; font-size: 14px; font-weight: 400; color: #26211b; border: 1px solid #ddd5c2; border-radius: 8px; padding: 8px 10px; background: #faf7f0; width: 100%; }
+.fld textarea { resize: vertical; min-height: 58px; }
+.fld input:focus, .fld textarea:focus, .row2 input:focus { outline: 2px solid #b98f4e; border-color: transparent; background: #fff; }
+.fld input.ltr { text-align: left; }
+.is-bad input, .is-bad textarea { border-color: #b3402e !important; background: #fdf3f1 !important; }
+.pick.is-bad { box-shadow: inset 0 0 0 1.5px #b3402e; border-radius: 12px; }
+.fld-hint { margin: 8px 0 0; font-size: 12px; font-weight: 400; color: #7c7361; line-height: 1.8; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: #b98f4e; }
+.ped-imgs { display: grid; gap: 12px; }
+.pick { display: flex; gap: 12px; align-items: center; padding: 4px; }
+.pick-thumb { flex: none; width: 76px; height: 76px; border-radius: 10px; background: #faf7f0; box-shadow: inset 0 0 0 1px #e5decf; overflow: hidden; display: grid; place-items: center; }
+.pick-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pick-empty { font-size: 11px; font-weight: 700; color: #b3aa96; }
+.pick-side { display: grid; gap: 3px; font-size: 13px; }
+.pick-side b { font-weight: 800; }
+.pick-side small { font-size: 11.5px; font-weight: 400; color: #7c7361; line-height: 1.7; }
+.pick-btns { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+button.pick-btn.ghost { padding: 5px 10px; font-size: 12px; }
+.pick--sm { flex: none; display: grid; justify-items: center; gap: 4px; }
+.pick--sm .pick-thumb { width: 54px; height: 54px; }
+.pick--sm .pick-btns { gap: 8px; margin-top: 0; }
+.rows { display: grid; gap: 8px; }
+.row2 { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; align-items: center; }
+.add-row { margin-top: 10px; padding: 6px 12px; font-size: 12.5px; }
+.icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e5decf; background: #faf7f0; color: #a33a2e; font-size: 18px; line-height: 1; cursor: pointer; }
+.icon-btn:hover { background: #f3d8d8; }
+.vars { display: grid; gap: 10px; }
+.var-row { display: grid; grid-template-columns: auto auto 1fr 1fr auto; gap: 10px; align-items: end; padding: 10px; border: 1px solid #f0ead9; border-radius: 10px; }
+.var-row .fld input { padding: 6px 8px; }
+.fld--swatch input[type="color"] { width: 46px; height: 32px; padding: 2px; cursor: pointer; }
+.ped-en summary { cursor: pointer; font-size: 13px; font-weight: 900; }
+.ped-en[open] summary { margin-bottom: 10px; }
+.ped-en .fgrid { margin-bottom: 10px; }
+.ped-en .add-row { margin-top: 10px; }
+.ped-foot { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #f0ead9; }
+.ped-foot .primary { margin-inline-start: auto; }
+
+@media (max-width: 860px) {
+  .ped-grid { grid-template-columns: 1fr; }
+  .od-grid { grid-template-columns: 1fr; }
+  .var-row { grid-template-columns: auto 1fr; }
+  .modal { padding: 12px 8px; }
+  .modal-card { padding: 16px; }
+}

@@ -186,6 +186,11 @@ html:not(.kh-dark) .sk-nav--sky .sk-logo img { filter: brightness(0) invert(1); 
 .sk-tile-note { font-size: 13.5px; line-height: 1.7; color: var(--sk-soft); min-height: 3.4em; }
 .sk-tile-buy { margin-top: auto; padding-top: 6px; display: flex; justify-content: center; }
 .sk-tile-buy .skr-flip { width: 100%; max-width: 12rem; }
+/* موجودی صفر: به‌جای دکمه‌ی «افزودن به سبد» نشانِ ناموجودی (غیرقابل کلیک) */
+.sk-oos { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 2.9rem; padding: 0 1.6rem; border-radius: 999px; font-size: .92rem; font-weight: 800; opacity: .8; box-shadow: inset 0 0 0 1.5px rgba(33, 26, 20, .35); }
+.sk-tile-buy .sk-oos { width: 100%; max-width: 12rem; }
+html.kh-dark .sk-oos { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4); }
+html.lang-en .sk-oos { font-family: "Archivo Black", "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
 
 /* ---------- کارگاه ---------- */
 .sk-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 40px); }
@@ -490,25 +495,26 @@ html.kh-dark .sk-pre-morph img { filter: brightness(0) invert(1); } /* مرکب 
 @container skc (max-aspect-ratio: 4/5) {
   .skc-drawer { left: var(--skc-g); width: calc(100% - 2 * var(--skc-g)); top: auto; min-height: 0; bottom: var(--skc-g); grid-template-columns: 1fr; gap: 14px; }
   .skc-note { display: none; }
-  .skc-form { grid-template-columns: 1fr 1fr; }
-  .skc-form .skc-f-card { grid-column: 1 / -1; }
-  .skc-form .skc-f-expiry { grid-column: 1 / 2; }
-  .skc-form .skc-f-cvc { grid-column: 2 / 3; }
+  .skc-form { column-gap: 12px; }
 }
 .skc-eyebrow { font-size: 11px; font-weight: 700; opacity: .6; }
 .skc-h { margin: .4em 0 0; font-weight: 900; font-size: clamp(1.5rem, 3cqw, 2.4rem); line-height: 1.3; }
 .skc-note { margin: .9em 0 0; font-size: 13px; line-height: 1.9; opacity: .8; }
 .skc-sum { margin-top: 1em; font-size: 13px; font-weight: 700; }
-.skc-form { display: grid; grid-template-columns: 1fr 6.5em 4.5em; column-gap: 18px; row-gap: 12px; align-content: start; direction: rtl; }
-.skc-field { display: grid; gap: 4px; grid-column: 1 / -1; }
-.skc-f-card { grid-column: 1 / 2; }
-.skc-f-expiry { grid-column: 2 / 3; }
-.skc-f-cvc { grid-column: 3 / 4; }
+/* فرم تسویه دو ستونی: هر فیلد در یک ستون (skc-c1 / skc-c2)، آدرس و کارت تمام‌عرض (skc-full).
+   با این چیدمان تعداد ردیف‌ها همان قبلی است، هرچند فیلدهای استان/شهر/کد پستی اضافه شده‌اند */
+.skc-form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 12px; align-content: start; direction: rtl; }
+.skc-field { display: grid; gap: 4px; min-width: 0; }
+.skc-c1 { grid-column: 1 / 2; }
+.skc-c2 { grid-column: 2 / 3; }
+.skc-full { grid-column: 1 / -1; }
 .skc-field span { font-size: 11px; font-weight: 700; opacity: .6; }
-.skc-field input { all: unset; box-sizing: border-box; width: 100%; font-size: 14px; padding: 4px 0 6px; border-bottom: 1px solid rgba(33, 26, 20, .3); transition: border-color .2s ease; }
-.skc-field input:focus { border-color: #211a14; }
+.skc-field input, .skc-field select { all: unset; box-sizing: border-box; width: 100%; font-size: 14px; padding: 4px 0 6px; border-bottom: 1px solid rgba(33, 26, 20, .3); transition: border-color .2s ease; }
+.skc-field input:focus, .skc-field select:focus { border-color: #211a14; }
 .skc-field input.ltr { direction: ltr; text-align: right; unicode-bidi: plaintext; }
-.skc-field[data-bad] input { border-color: #c2263b; }
+/* فهرست استان: خطِ زیرین مثل بقیه‌ی فیلدها + فلش کوچک سمت چپ (خودِ فهرست rtl است، حتی در حالت انگلیسی) */
+.skc-field select { cursor: pointer; appearance: none; -webkit-appearance: none; padding-inline-end: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23211a14' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 2px center / 10px 6px; }
+.skc-field[data-bad] input, .skc-field[data-bad] select { border-color: #c2263b; }
 .skc-field[data-bad] span { color: #c2263b; opacity: 1; }
 .skc-form-foot { grid-column: 1 / -1; display: flex; justify-content: flex-start; align-items: center; gap: 16px; margin-top: 6px; }
 /* پیام خطای ثبت سفارش در کشو؛ با خالی‌بودن متن پنهان می‌شود */
@@ -586,6 +592,8 @@ html.kh-dark .skc-drawer {
 }
 html.kh-dark .skc-field input { border-bottom-color: rgba(230, 238, 242, .3); }
 html.kh-dark .skc-field input:focus { border-color: #e6edf1; }
+html.kh-dark .skc-field select { border-bottom-color: rgba(230, 238, 242, .3); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e6edf1' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+html.kh-dark .skc-field select:focus { border-color: #e6edf1; }
 html.kh-dark .skc-err { color: #ff8f9f; }
 
 /* دکمه ماه/خورشید کنار سبد */
@@ -965,6 +973,22 @@ html.kh-dark .ska {
 .ska-field--pass input { padding-inline-end: 44px; }
 .ska-field[data-bad] input { box-shadow: inset 0 0 0 1px var(--gn-bad), 0 0 0 3px color-mix(in srgb, var(--gn-bad) 14%, transparent); }
 .ska-field[data-bad] > span { color: var(--gn-bad); }
+/* فهرست انتخاب (استان): همان چاهک ورودی + فلش کوچک سمت چپ (در انگلیسی: راست) */
+.ska-field select {
+  all: unset; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 14px; padding-inline-end: 34px; border-radius: 13px; cursor: pointer;
+  font-size: 14px; color: inherit;
+  background: color-mix(in srgb, var(--gn-card) 34%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2388837a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 14px center / 10px 6px;
+  box-shadow: inset 0 0 0 1px var(--gn-line), inset 0 1px 2px color-mix(in srgb, var(--gn-shadow) 7%, transparent);
+  transition: box-shadow .2s ease, background-color .2s ease;
+}
+.ska-field select:hover { background-color: color-mix(in srgb, var(--gn-card) 46%, transparent); }
+.ska-field select:focus {
+  background-color: color-mix(in srgb, var(--gn-card) 58%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gn-accent) 75%, var(--gn-ink)), 0 0 0 3px color-mix(in srgb, var(--gn-accent) 22%, transparent);
+}
+.ska-field[data-bad] select { box-shadow: inset 0 0 0 1px var(--gn-bad), 0 0 0 3px color-mix(in srgb, var(--gn-bad) 14%, transparent); }
+/* عنوان کوچک داخل فرم (مثلاً «آدرس» بالای فیلدهای آدرس در مشخصات) */
+.ska-sub { margin: 4px 0 -6px; font-size: 11px; font-weight: 700; color: var(--gn-muted); }
 .ska-hint { font-size: 11.5px; line-height: 1.8; font-weight: 400; color: var(--gn-muted); }
 /* پیامِ «ثبت سفارش فقط با حساب کاربری» بالای فرم ورود، وقتی مهمان از تسویه آمده است */
 .ska-why { margin-top: 16px; padding: 9px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.8; color: var(--gn-ink); background: color-mix(in srgb, var(--gn-card) 22%, transparent); box-shadow: inset 0 0 0 1px var(--gn-line); }

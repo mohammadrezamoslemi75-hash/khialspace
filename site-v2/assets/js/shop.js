@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  window.KH_JS_VER = 43; /* نشانگر نسخه‌ی در حال اجرا — برای تشخیص JS کهنه در مرورگر داخلی */
+  window.KH_JS_VER = 44; /* نشانگر نسخه‌ی در حال اجرا — برای تشخیص JS کهنه در مرورگر داخلی */
 
   var P = window.KHIAL_PRODUCTS || [];
   var T = window.KHIAL_TEXT;
@@ -47,6 +47,7 @@
   var details = {
     name: T.demo.name, phone: T.demo.phone,
     email: T.demo.email, address: KH.lang === "en" ? T.demo.addressEn : T.demo.address,
+    province: T.demo.province, city: T.demo.city, postalCode: T.demo.postalCode,
     card: T.demo.card, expiry: T.demo.expiry, cvc: T.demo.cvc,
   };
 
@@ -71,6 +72,7 @@
   var cheadNote = document.getElementById("cheadNote");
 
   /* ---------- ابزارها ---------- */
+  function latin(s) { return String(s).replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); }); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, reduced() ? 0 : ms); }); }
   function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function scrollToTop(ms) {
@@ -121,6 +123,9 @@
   }
   function lineCount(ls) { return ls.reduce(function (s, l) { return s + l.qty; }, 0); }
   function lineTotal(ls) { return ls.reduce(function (s, l) { return s + l.qty * (prices[l.id.split(":")[0]] || 0); }, 0); }
+  /* موجودی صفر (از بکند): محصول ناموجود است — دکمه‌ی افزودن ساخته نمی‌شود و
+     سرور هم سفارشش را رد می‌کند. بدون بکند (حالت نمایشی) موجودی‌ای وجود ندارد */
+  function soldOut(p) { return !!window.KH_BACKEND_ON && typeof p.stock === "number" && p.stock <= 0; }
   /* ---------- زبان: فیلد انگلیسی محصول و متن‌های دو زبانه ---------- */
   function en() { return KH.lang === "en"; }
   function L(faText, enText) { return en() ? enText : faText; }
@@ -255,7 +260,7 @@
         return row.map(function (p, c) {
           var x = (c - (row.length - 1) / 2) * 18; /* فاصله ۱۸ واحدی مثل چیدمان ۵تایی اصلی */
           p._wx = x; /* دوربینِ کارت از همین x می‌خواند، نه x داده‌ی خام */
-          return '<button type="button" class="skr-at skr-board" data-i="' + wallProducts.indexOf(p) + '" style="--x:' + x + ';--y:' + (r * ROW_STEP) + ';--w:' + deckW.toFixed(2) + ';--h:' + BOARD_H + '" aria-label="' + pName(p) + L("، ", ", ") + priceText(p) + L(" — نمایش محصول", " — view product") + '" aria-expanded="false">' +
+          return '<button type="button" class="skr-at skr-board" data-i="' + wallProducts.indexOf(p) + '" style="--x:' + x + ';--y:' + (r * ROW_STEP) + ';--w:' + deckW.toFixed(2) + ';--h:' + BOARD_H + '" aria-label="' + pName(p) + (soldOut(p) ? L(" — ناموجود", " — sold out") : L("، ", ", ") + priceText(p) + L(" — نمایش محصول", " — view product")) + '" aria-expanded="false">' +
             '<span class="skr-rod"></span><span class="skr-knob"></span>' +
             '<span class="skr-sway' + (p.soft ? " skr-sway--soft" : "") + '"><span class="skr-shade"></span><img src="' + vImage(p, varSel[p.id]) + '" alt="" draggable="false"></span>' +
             '<span class="skr-clip skr-clip-l"></span><span class="skr-clip skr-clip-r"></span>' +
@@ -398,6 +403,14 @@
      دکمه فلپ (افزودن به سبد)
      ===================================================================== */
   function makeFlipButton(p, host) {
+    /* ناموجود: دکمه ساخته نمی‌شود و نشانِ ناموجودی کنار قیمت جایش را می‌گیرد */
+    if (soldOut(p)) {
+      var oos = document.createElement("span");
+      oos.className = "sk-oos";
+      oos.textContent = L("ناموجود", "Sold out");
+      host.appendChild(oos);
+      return null;
+    }
     /* محصولِ رنگ‌دار: خط سبدش فقط با رنگِ انتخاب‌شده ساخته/حذف می‌شود */
     var lineId = function () { return lineKey(p, p.variants ? varSel[p.id] || p.variants[0].key : ""); };
     var inCart = function () { return lines.some(function (l) { return l.id === lineId(); }); };
@@ -825,17 +838,22 @@
       '<button type="button" class="skc-back" id="skcBackBtn" tabindex="-1">' + L("بازگشت به میز", "Back to the counter") + "</button>" +
       "</div>" +
       '<div class="skc-form">' +
-      fField("name", L("نام و نام خانوادگی", "Full name"), L("مثلاً: آرش خیالی", "e.g. Arash Khiali")) +
-      fField("phone", L("شماره تماس", "Phone"), "۰۹۱۲ ۳۴۵ ۶۷۸۹", true) +
-      fField("email", L("ایمیل", "Email"), "shoma@example.com") +
-      fField("address", L("آدرس", "Address"), L("شهر، خیابان، پلاک", "City, street, no.")) +
+      /* آدرس ارسال ساخت‌یافته و اجباری (کد پستی اختیاری): استان از فهرست، شهر،
+         آدرس دقیق منزل. دو فیلد در هر ردیف تا ارتفاع فرم تغییری نکند */
+      fField("name", L("نام و نام خانوادگی", "Full name"), L("مثلاً: آرش خیالی", "e.g. Arash Khiali"), false, "c1") +
+      fField("phone", L("شماره تماس", "Phone"), "۰۹۱۲ ۳۴۵ ۶۷۸۹", true, "c2") +
+      sField("province", L("استان", "Province"), "c1") +
+      fField("city", L("شهر", "City"), L("مثلاً: تهران", "e.g. Tehran"), false, "c2") +
+      fField("postalCode", L("کد پستی (اختیاری)", "Postal code (optional)"), L("۱۰ رقم", "10 digits"), true, "c1") +
+      fField("email", L("ایمیل", "Email"), "shoma@example.com", false, "c2") +
+      fField("address", L("آدرس دقیق", "Exact address"), L("خیابان، کوچه، پلاک، واحد", "Street, alley, no., unit"), false, "full") +
       /* فیلدهای کارت فقط در حالت نمایشی‌اند. با بکند، پرداخت روی صفحه‌ی خودِ درگاه
          انجام می‌شود و سایت هیچ داده‌ی کارتی نمی‌گیرد و نمی‌فرستد. */
       (window.KH_BACKEND_ON
         ? ""
-        : fField("card", L("شماره کارت", "Card number"), "6037 9912 3456 7890", true) +
-          fField("expiry", "MM / YY", "08 / 29", true) +
-          fField("cvc", "CVV2", "123", true)) +
+        : fField("card", L("شماره کارت", "Card number"), "6037 9912 3456 7890", true, "full") +
+          fField("expiry", "MM / YY", "08 / 29", true, "c1") +
+          fField("cvc", "CVV2", "123", true, "c2")) +
       '<p class="skc-err" id="skcErr" role="alert"></p>' +
       '<div class="skc-form-foot">' +
       '<button type="submit" class="skc-flip" id="skcPay" tabindex="-1">' +
@@ -899,7 +917,7 @@
       if (e.target.closest("#skcAcctBtn") && window.KH_AUTH) window.KH_AUTH.open();
     });
     skcDrawer.addEventListener("submit", function (e) { e.preventDefault(); pay(); });
-    Array.prototype.forEach.call(skcDrawer.querySelectorAll("input"), function (inp) {
+    Array.prototype.forEach.call(skcDrawer.querySelectorAll("input, select"), function (inp) {
       inp.addEventListener("input", function () {
         details[inp.name] = inp.value;
         showErr(""); /* با اصلاح هر فیلد، پیام خطای قبلی پاک می‌شود */
@@ -916,14 +934,27 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderRows(); }).catch(function () {});
   }
 
-  function fField(name, label, placeholder, ltr) {
-    return '<label class="skc-field skc-f-' + name + '">' +
+  /* span = جای فیلد در شبکه‌ی دو ستونی: c1 | c2 | full.
+     مشخصاتِ مشتری (نه کارت) نشانه‌ی تکمیل خودکار مرورگر دارند */
+  var AC = { name: "name", phone: "tel", email: "email", city: "address-level2", postalCode: "postal-code", address: "street-address" };
+  function fField(name, label, placeholder, ltr, span) {
+    return '<label class="skc-field skc-f-' + name + " skc-" + span + '">' +
       "<span>" + label + "</span>" +
       '<input name="' + name + '" placeholder="' + placeholder + '" value="' + (details[name] || "").replace(/"/g, "&quot;") + '"' +
       (ltr ? ' class="ltr"' : "") +
-      (name === "card" || name === "cvc" ? ' inputmode="numeric"' : "") +
-      ' tabindex="-1" autocomplete="off">' +
+      (name === "card" || name === "cvc" || name === "postalCode" ? ' inputmode="numeric"' : "") +
+      (name === "postalCode" ? ' maxlength="10"' : "") +
+      ' tabindex="-1" autocomplete="' + (AC[name] || "off") + '">' +
       "</label>";
+  }
+  /* فهرست استان‌ها (provinces.js): نام‌ها حتی در حالت انگلیسی فارسی‌اند — نشانیِ ارسال در ایران است */
+  function sField(name, label, span) {
+    var list = window.KH_PROVINCES || [];
+    return '<label class="skc-field skc-f-' + name + " skc-" + span + '"><span>' + label + "</span>" +
+      '<select name="' + name + '" dir="rtl" tabindex="-1" autocomplete="address-level1">' +
+      '<option value="">' + L("— انتخاب کنید —", "— Choose —") + "</option>" +
+      list.map(function (x) { return '<option value="' + x + '"' + (details[name] === x ? " selected" : "") + ">" + x + "</option>"; }).join("") +
+      "</select></label>";
   }
 
   function rz(id, k) { return 60 + ((id.charCodeAt(0) * 7 + k * 11) % 9) - 4; }
@@ -1079,7 +1110,7 @@
     skcDrawer.setAttribute("data-open", o ? "" : "false");
     if (!o) skcDrawer.removeAttribute("data-open");
     skcDrawer.setAttribute("aria-hidden", o ? "false" : "true");
-    Array.prototype.forEach.call(skcDrawer.querySelectorAll("input, button"), function (el) {
+    Array.prototype.forEach.call(skcDrawer.querySelectorAll("input, select, button"), function (el) {
       el.tabIndex = o ? 0 : -1;
     });
     if (o) window.setTimeout(function () { skcDrawer.querySelector("input").focus({ preventScroll: true }); }, reduced() ? 0 : 750);
@@ -1090,18 +1121,21 @@
   function signedIn() { return !!(window.KH_AUTH && window.KH_AUTH.user); }
 
   function validate() {
-    var en = function (s) { return String(s).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }); };
     var b = [];
     if (details.name.trim().length < 3) b.push("name");
-    var ph = en(details.phone).replace(/[\s\-()]/g, "");
+    var ph = latin(details.phone).replace(/[\s\-()]/g, "");
     if (!/^(\+98|0098|0)?9\d{9}$/.test(ph)) b.push("phone");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) b.push("email");
+    /* آدرس ارسال: استان و شهر اجباری، کد پستی اگر نوشته شده ۱۰ رقم است */
+    if (!details.province) b.push("province");
+    if (details.city.trim().length < 2) b.push("city");
+    if (details.postalCode.trim() && !/^\d{10}$/.test(latin(details.postalCode).replace(/[\s-]/g, ""))) b.push("postalCode");
     if (details.address.trim().length < 4) b.push("address");
     /* فیلدهای کارت فقط در حالت نمایشی الزامی‌اند؛ پرداخت واقعی با درگاه است */
     if (!window.KH_BACKEND_ON) {
-      if (en(details.card).replace(/\D/g, "").length < 12) b.push("card");
-      if (!/^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(en(details.expiry).trim())) b.push("expiry");
-      if (!/^\d{3,4}$/.test(en(details.cvc).trim())) b.push("cvc");
+      if (latin(details.card).replace(/\D/g, "").length < 12) b.push("card");
+      if (!/^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(latin(details.expiry).trim())) b.push("expiry");
+      if (!/^\d{3,4}$/.test(latin(details.cvc).trim())) b.push("cvc");
     }
     return b;
   }
@@ -1134,6 +1168,9 @@
           name: details.name.trim(),
           phone: details.phone.trim(),
           address: details.address.trim(),
+          province: details.province,
+          city: details.city.trim(),
+          postalCode: latin(details.postalCode).replace(/[\s-]/g, "").trim(),
           email: details.email.trim(),
         },
         items: lines.map(function (l) {
@@ -1176,6 +1213,9 @@
             /* کشو زود بسته می‌شود؛ دکمه‌ی «پرداخت مجدد» روی توست می‌ماند */
             payToast(res.orderCode, "gateway");
           }
+          /* سرور خانه‌های خالیِ حساب را با آدرس همین سفارش پر کرده است؛ کپیِ
+             مرورگر از حساب تازه می‌شود تا «حساب من» همین حالا آدرس را نشان دهد */
+          if (window.KH_AUTH) window.KH_AUTH.refresh();
           paid = true;
           /* ordered همین‌جا روشن می‌شود تا در فاصله‌ی انیمیشنِ پایانی، فرم دوباره
              ارسال نشود و دکمه‌ی «تسویه»ی سرِ میز فوراً برداشته شود */
@@ -1329,11 +1369,12 @@
   function applyAccount(u) {
     /* از حساب بیرون آمد، در حالی که فرم تسویه باز است: فرمِ مهمان بسته می‌شود */
     if (!u && drawer && window.KH_BACKEND_ON) setDrawer(false);
-    ["name", "phone", "email", "address"].forEach(function (k) {
+    ["name", "phone", "email", "address", "province", "city", "postalCode"].forEach(function (k) {
       if (!u || !u[k]) return;
       details[k] = u[k];
-      var inp = document.querySelector('#skcDrawer input[name="' + k + '"]');
-      if (inp) inp.value = u[k];
+      var inp = document.querySelector('#skcDrawer [name="' + k + '"]');
+      /* فهرست استان: اگر نامِ ذخیره‌شده در فهرست نباشد، همان چیزی که فهرست نشان می‌دهد مبناست */
+      if (inp) { inp.value = u[k]; details[k] = inp.value; }
     });
     updateAcctLine();
   }
@@ -1370,7 +1411,7 @@
         window.KH_BACKEND_ON = true; /* از این‌جا به بعد پرداخت/متن واقعی */
         /* با بکند، فرم تسویه با داده‌ی نمونه پر نمی‌شود: مشتری داده‌ی خودش را
            می‌نویسد، یا وارد حسابش می‌شود و خودکار پر می‌شود */
-        details.name = details.phone = details.email = details.address = "";
+        details.name = details.phone = details.email = details.address = details.province = details.city = details.postalCode = "";
       }
       bootShop();
     }).catch(bootShop);

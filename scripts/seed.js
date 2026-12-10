@@ -1,9 +1,9 @@
 /* =====================================================================
    فضای خیال — scripts/seed.js
-   ریختن محصولات products.js سایت به دیتابیس. چند بار اجرا امن است:
-   محصول جدید درج می‌شود؛ محصول موجود فقط در متن/عکس/مشخصات به‌روز می‌شود.
-   قیمت، موجودی و فعال‌بودنِ رکوردهای موجود عمداً دست نمی‌خورد — منبع
-   حقیقت‌شان پنل ادمین است، نه فایل استاتیک.
+   ریختن محصولات products.js سایت به دیتابیس — فقط محصولاتی که در دیتابیس
+   هنوز نیستند. چند بار اجرا امن است و به محصولِ موجود دست نمی‌زند: منبع
+   حقیقتِ محصولات از این پس پنل مدیریت است (متن، عکس، قیمت، موجودی، رنگ‌بندی).
+   اگر این‌جا محصول موجود را به‌روز می‌کردیم، هر اجرا ویرایش‌های پنل را پاک می‌کرد.
    اجرا: npm run seed
    ===================================================================== */
 "use strict";
@@ -26,28 +26,21 @@ if (!P.length) {
 }
 
 var exists = db.prepare("SELECT 1 AS x FROM products WHERE id = ?");
-var upProduct = db.prepare(
+var insProduct = db.prepare(
   "INSERT INTO products (id, name, name_en, type, type_en, tagline, tagline_en, price, specs_json, en_specs_json, image, grid, wall, soft, active, stock) " +
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 10) " +
-    "ON CONFLICT(id) DO UPDATE SET " +
-    "name = excluded.name, name_en = excluded.name_en, type = excluded.type, type_en = excluded.type_en, " +
-    "tagline = excluded.tagline, tagline_en = excluded.tagline_en, " +
-    "specs_json = excluded.specs_json, en_specs_json = excluded.en_specs_json, " +
-    "image = excluded.image, grid = excluded.grid, wall = excluded.wall, soft = excluded.soft"
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 10)"
 );
+var insVariant = db.prepare("INSERT OR IGNORE INTO variants (id, product_id, key, fa, en, swatch, image) VALUES (?, ?, ?, ?, ?, ?, ?)");
 
-var upVariant = db.prepare(
-  "INSERT INTO variants (id, product_id, key, fa, en, swatch, image) VALUES (?, ?, ?, ?, ?, ?, ?) " +
-    "ON CONFLICT(id) DO UPDATE SET key = excluded.key, fa = excluded.fa, en = excluded.en, swatch = excluded.swatch, image = excluded.image"
-);
-
-var inserted = 0;
-var updated = 0;
+var inserted = 0, skipped = 0;
 tx(function () {
   P.forEach(function (p) {
-    if (exists.get(p.id)) updated++;
-    else inserted++;
-    upProduct.run(
+    if (exists.get(p.id)) {
+      skipped++;
+      return;
+    }
+    inserted++;
+    insProduct.run(
       p.id,
       p.name,
       (p.en && p.en.name) || p.name,
@@ -64,11 +57,13 @@ tx(function () {
       p.soft ? 1 : 0
     );
     (p.variants || []).forEach(function (v) {
-      upVariant.run(p.id + ":" + v.key, p.id, v.key, v.fa, v.en, v.swatch, imageUrl(v.image));
+      insVariant.run(p.id + ":" + v.key, p.id, v.key, v.fa, v.en, v.swatch, imageUrl(v.image));
     });
   });
 });
 
 var n = db.prepare("SELECT COUNT(*) AS c FROM products").get().c;
 var nv = db.prepare("SELECT COUNT(*) AS c FROM variants").get().c;
-console.log("seed انجام شد: " + inserted + " محصول جدید، " + updated + " محصول به‌روز (قیمت/موجودی/فعال‌بودن دست نخورد) — مجموع " + n + " محصول، " + nv + " رنگ‌بندی");
+console.log(
+  "seed انجام شد: " + inserted + " محصول جدید درج شد، " + skipped + " محصولِ موجود دست نخورد — مجموع " + n + " محصول، " + nv + " رنگ‌بندی"
+);

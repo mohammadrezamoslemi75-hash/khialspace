@@ -10,6 +10,7 @@ var db = require("../db");
 var orders = require("../lib/orders");
 var zarinpal = require("../lib/zarinpal");
 var norm = require("../lib/normalize");
+var address = require("../lib/address");
 var users = require("../lib/users");
 
 var router = express.Router();
@@ -31,6 +32,10 @@ var orderSchema = z.object({
       .string()
       .max(120, "ایمیل بلند است")
       .refine(function (v) { return v.trim() === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }, "ایمیل نامعتبر"),
+    /* آدرس ارسال دقیق و ساخت‌یافته: استان و شهر اجباری، کد پستی اختیاری (۱۰ رقم) */
+    province: address.required.province,
+    city: address.required.city,
+    postalCode: address.required.postalCode,
   }),
   items: z
     .array(
@@ -58,6 +63,8 @@ router.get("/products", function (req, res) {
         type: p.type,
         tagline: p.tagline,
         price: p.price,
+        /* موجودی صفر = ناموجود؛ سایت دکمه‌ی افزودن را نشان نمی‌دهد و سرور هم سفارش را رد می‌کند */
+        stock: p.stock,
         image: norm.imageUrl(p.image),
         specs: JSON.parse(p.specs_json || "[]"),
         en: {
@@ -130,8 +137,21 @@ router.post("/orders", function (req, res) {
   var order;
   db.tx(function () {
     var r = db
-      .prepare("INSERT INTO orders (code, customer_name, phone, address, email, total, status, user_id) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)")
-      .run(code, body.customer.name, norm.normalizePhone(body.customer.phone), body.customer.address, body.customer.email.trim() || "بدون ایمیل", total, account.id);
+      .prepare(
+        "INSERT INTO orders (code, customer_name, phone, address, email, total, status, user_id, province, city, postal_code) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)"
+      )
+      .run(
+        code,
+        body.customer.name,
+        norm.normalizePhone(body.customer.phone),
+        body.customer.address,
+        body.customer.email.trim() || "بدون ایمیل",
+        total,
+        account.id,
+        body.customer.province,
+        body.customer.city,
+        body.customer.postalCode
+      );
     var orderId = Number(r.lastInsertRowid);
     var ins = db.prepare(
       "INSERT INTO order_items (order_id, product_id, variant_key, qty, unit_price, name_snapshot) VALUES (?, ?, ?, ?, ?, ?)"
@@ -147,8 +167,10 @@ router.post("/orders", function (req, res) {
 
   /* خانه‌های خالیِ مشخصاتِ حساب با داده‌ی همین سفارش پر می‌شود (فقط خالی‌ها) */
   db.prepare(
-    "UPDATE users SET email = CASE WHEN email = '' THEN ? ELSE email END, address = CASE WHEN address = '' THEN ? ELSE address END WHERE id = ?"
-  ).run(body.customer.email.trim(), body.customer.address, account.id);
+    "UPDATE users SET email = CASE WHEN email = '' THEN ? ELSE email END, address = CASE WHEN address = '' THEN ? ELSE address END, " +
+      "province = CASE WHEN province = '' THEN ? ELSE province END, city = CASE WHEN city = '' THEN ? ELSE city END, " +
+      "postal_code = CASE WHEN postal_code = '' THEN ? ELSE postal_code END WHERE id = ?"
+  ).run(body.customer.email.trim(), body.customer.address, body.customer.province, body.customer.city, body.customer.postalCode, account.id);
 
   /* درگاه غیرفعال (حالت تست): سفارش در انتظار پرداخت می‌ماند */
   if (!zarinpal.enabled()) {
